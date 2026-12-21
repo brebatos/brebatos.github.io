@@ -161,6 +161,7 @@ body{background:var(--black);color:#e7e5e4;font-family:"EB Garamond",serif;overf
   .pedido-stepper button{width:2.4rem;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:rgba(231,229,228,.7);font-size:1.2rem;line-height:1;cursor:pointer}
   .pedido-stepper input{text-align:center;border-left:0;border-right:0}
   .pedido-stepper input::-webkit-outer-spin-button,.pedido-stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .pedido-datos{grid-column:1/-1;display:grid;grid-template-columns:1fr 1.08fr 1fr 1.5fr;gap:1rem;align-items:end}
   .pedido-campo-btn .btn-mail{width:100%}
   .pedido-lista:empty{display:none}
   .pedido-lista{border-top:1px solid rgba(255,255,255,.08);margin-bottom:1.5rem}
@@ -175,6 +176,7 @@ body{background:var(--black);color:#e7e5e4;font-family:"EB Garamond",serif;overf
   .pedido-pie{display:flex;align-items:center;gap:2rem;flex-wrap:wrap}
   @media(max-width:768px){
     .pedido-form{grid-template-columns:1fr 1fr}
+    .pedido-datos{grid-template-columns:1fr}
     .pedido-campo-btn{grid-column:1/-1}
     .pedido-linea{flex-wrap:wrap;gap:.4rem}
     .pedido-linea .pl-nom{flex:1 1 100%}
@@ -1239,6 +1241,24 @@ en aquello que permanece cuando todo lo demás cambia.</p>
       <p class="reveal rd2" style="color:rgba(255,255,255,.38);font-size:1.05rem;max-width:560px;margin-bottom:3rem">Elige la referencia, la presentación y las unidades. Cuando el pedido esté completo se abre WhatsApp con todo escrito, y ahí lo cierras con nosotros.</p>
 
       <div class="pedido-form reveal rd2">
+        <div class="pedido-datos">
+          <div class="pedido-campo">
+            <label for="pd-nombre">Tu nombre</label>
+            <input id="pd-nombre" type="text" autocomplete="name" maxlength="40" placeholder="Opcional">
+          </div>
+          <div class="pedido-campo">
+            <label for="pd-doc">Documento de identidad</label>
+            <input id="pd-doc" type="text" autocomplete="off" maxlength="24" placeholder="Cédula o NIT">
+          </div>
+          <div class="pedido-campo">
+            <label for="pd-ciudad">Ciudad o municipio</label>
+            <input id="pd-ciudad" type="text" autocomplete="address-level2" maxlength="60" placeholder="Dónde lo recibes" oninput="pintarPedido()">
+          </div>
+          <div class="pedido-campo">
+            <label for="pd-dir">Dirección de entrega</label>
+            <input id="pd-dir" type="text" autocomplete="street-address" maxlength="120" placeholder="Si prefieres, la confirmas por el chat">
+          </div>
+        </div>
         <div class="pedido-campo">
           <label for="pd-ref">Referencia</label>
           <select id="pd-ref"></select>
@@ -1805,6 +1825,20 @@ function agregarLinea(){
   pintarPedido();
 }
 function quitarLinea(i){ pedidoLineas.splice(i,1); pintarPedido(); }
+function campo_(id, max){
+  var i = document.getElementById(id);
+  if (!i) return '';
+  return String(i.value || '').replace(/\s+/g, ' ').trim().slice(0, max);
+}
+function nombreCliente_(){ return campo_('pd-nombre', 40); }
+function documentoCliente_(){ return campo_('pd-doc', 24); }
+function ciudadCliente_(){ return campo_('pd-ciudad', 60); }
+function direccionCliente_(){ return campo_('pd-dir', 120); }
+function datosFaltantes_(){
+  var out = [];
+  if (!ciudadCliente_()) out.push('Escribe tu ciudad o municipio.');
+  return out;
+}
 function unidadesTotales_(){
   var n = 0;
   pedidoLineas.forEach(function(l){ n += l.cant; });
@@ -1834,10 +1868,13 @@ function pintarPedido(){
     cont.appendChild(t);
   }
   document.getElementById('pd-minimo').textContent = 'Pedido mínimo: ' + MINIMO_TOTAL + ' unidades';
-  var f = faltantes_(), est = document.getElementById('pd-estado'), btn = document.getElementById('pd-enviar');
-  if (!pedidoLineas.length){ est.textContent = ''; btn.disabled = true; btn.style.opacity='.4'; return; }
-  if (f.length){
-    est.textContent = 'Faltan ' + f[0].falta + ' unidades para el mínimo de ' + f[0].min + '.';
+  var f = faltantes_(), d = datosFaltantes_(), est = document.getElementById('pd-estado'), btn = document.getElementById('pd-enviar');
+  if (!pedidoLineas.length){ est.textContent = d.join(' '); btn.disabled = true; btn.style.opacity='.4'; return; }
+  var avisos = [];
+  if (f.length) avisos.push('Faltan ' + f[0].falta + ' unidades para el mínimo de ' + f[0].min + '.');
+  avisos = avisos.concat(d);
+  if (avisos.length){
+    est.textContent = avisos.join(' ');
     btn.disabled = true; btn.style.opacity='.4';
   } else { est.textContent = ''; btn.disabled = false; btn.style.opacity='1'; }
 }
@@ -1845,8 +1882,17 @@ function textoPedido_(){
   var d = new Date();
   var fecha = ('0'+d.getDate()).slice(-2) + '/' + ('0'+(d.getMonth()+1)).slice(-2) + '/' + d.getFullYear();
   var L = [], unds = 0, total = 0;
-  L.push('Hola Brebatos, quiero hacer este pedido:');
+  var nom = nombreCliente_(), doc = documentoCliente_(), ciu = ciudadCliente_(), dir = direccionCliente_();
+  L.push(nom ? ('Hola Brebatos, soy ' + nom + '. Quiero hacer este pedido:') : 'Hola Brebatos, quiero hacer este pedido:');
   L.push('');
+  L.push('Cliente');
+  if (nom) L.push('Nombre: ' + nom);
+  L.push('Documento: ' + (doc || 'lo envío por este mismo chat'));
+  L.push('Ciudad: ' + ciu);
+  L.push(dir ? ('Dirección: ' + dir) : 'Dirección: la confirmo por este mismo chat');
+  L.push('Contacto: este mismo WhatsApp');
+  L.push('');
+  L.push('Pedido');
   pedidoLineas.forEach(function(l, i){
     var m = manifestaciones[l.ref], p = precioDe_(l.ref, l.pres);
     unds += l.cant;
@@ -1872,7 +1918,7 @@ function reportarPedido_(texto){
   } catch (e) { /* el pedido sale igual */ }
 }
 function enviarPedido(){
-  if (faltantes_().length || !pedidoLineas.length) return;
+  if (faltantes_().length || datosFaltantes_().length || !pedidoLineas.length) return;
   var texto = textoPedido_();
   var url = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(texto);
   var w = window.open(url, '_blank');
