@@ -125,6 +125,8 @@ body{background:var(--black);color:#e7e5e4;font-family:"EB Garamond",serif;overf
 .m-card-wide .m-name{font-size:clamp(1.8rem,3.4vw,2.4rem)}
 @media(max-width:768px){.m-card-wide{grid-template-columns:1fr}.m-card-wide .m-media{aspect-ratio:4/5;height:auto;min-height:0}.m-card-wide .m-body{padding:1.3rem 1.2rem 1.5rem}}
 
+.d-invima{font-family:"Cinzel",serif;font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.32);margin-top:1.8rem}
+
 /* MODAL */
 #manifestacion-detail{display:none;position:fixed;inset:0;background:rgba(8,6,4,.98);z-index:500;overflow-y:auto;opacity:0;transition:opacity .8s ease}
 #manifestacion-detail.visible{display:block;opacity:1}
@@ -441,7 +443,6 @@ body{background:var(--black);color:#e7e5e4;font-family:"EB Garamond",serif;overf
       <div class="age-legal-item"><strong>El exceso de alcohol es perjudicial para la salud</strong></div>
       <div class="age-legal-item">Prohíbase el expendio de bebidas embriagantes a menores de edad</div>
       <div class="age-legal-item">Prohibido el expendio a mujeres en estado de embarazo</div>
-      <div class="age-invima">Registro INVIMA 2022L-0011528</div>
     </div>
   </div>
 </div>
@@ -454,8 +455,6 @@ body{background:var(--black);color:#e7e5e4;font-family:"EB Garamond",serif;overf
     <span class="legal-item">Prohíbase el expendio de bebidas embriagantes a menores de edad</span>
     <span class="legal-divider">•</span>
     <span class="legal-item">Prohibido el expendio a mujeres en estado de embarazo</span>
-    <span class="legal-divider">•</span>
-    <span class="legal-item">Registro INVIMA 2022L-0011528</span>
   </div>
   <button class="legal-close" onclick="toggleLegalBar()">Cerrar ✕</button>
 </div>
@@ -1015,7 +1014,6 @@ en aquello que permanece cuando todo lo demás cambia.</p>
             <h3 class="m-name">Brebatos IPA</h3>
             <p class="m-ing">India Pale Ale</p>
             <p class="m-myth">Antes de convertirse en una nueva Manifestación, cada receta comienza como una exploración. En el Laboratorio Brebatos nacen las ideas, los ingredientes y las combinaciones que, con el tiempo, podrán convertirse en nuevas historias para el territorio.</p>
-            <p class="m-price"><b>$11.500</b> <span>330 ml</span></p>
           </div>
         </article>
         <article class="m-card reveal" onclick="openManifestacion('sie')">
@@ -1027,7 +1025,6 @@ en aquello que permanece cuando todo lo demás cambia.</p>
             <h3 class="m-name">Sie</h3>
             <p class="m-ing">Irish Red Ale con quinua y flor de Jamaica</p>
             <p class="m-myth">En la tradición muisca, Sie representa el agua que da vida al territorio y acompaña el devenir de sus habitantes. Cada corriente conserva la memoria de la montaña y el origen de sus historias.</p>
-            <p class="m-price"><b>$10.000</b> <span>330 ml</span></p>
           </div>
         </article>
         <article class="m-card reveal" onclick="openManifestacion('sue')">
@@ -1039,7 +1036,6 @@ en aquello que permanece cuando todo lo demás cambia.</p>
             <h3 class="m-name">Sué</h3>
             <p class="m-ing">Rubia Tipo Ale con frutos amarillos</p>
             <p class="m-myth">Una Rubia Tipo Ale inspirada en la luz que anuncia el inicio de cada jornada. Los frutos amarillos aportan frescura, aroma y un carácter frutal equilibrado.</p>
-            <p class="m-price"><b>$10.500</b> <span>330 ml</span></p>
           </div>
         </article>
         <article class="m-card reveal" onclick="openManifestacion('duende')">
@@ -1051,7 +1047,6 @@ en aquello que permanece cuando todo lo demás cambia.</p>
             <h3 class="m-name">El Duende</h3>
             <p class="m-ing">Pale Ale con jengibre, cúrcuma y cáscara de naranja</p>
             <p class="m-myth">Entre los senderos donde el bosque conserva su memoria, la tradición oral habla de un guardián que protege los secretos de la naturaleza. Esta Manifestación rinde homenaje a esos relatos que sobreviven gracias a quienes aún los cuentan.</p>
-            <p class="m-price"><b>$10.500</b> <span>330 ml</span></p>
           </div>
         </article>
         <article class="m-card reveal" onclick="openManifestacion('hojarasquin')">
@@ -1063,7 +1058,6 @@ en aquello que permanece cuando todo lo demás cambia.</p>
             <h3 class="m-name">El Hojarasquín</h3>
             <p class="m-ing">Pale Ale con hierbabuena</p>
             <p class="m-myth">El guardián del bosque. Inspirada en la leyenda del Hojarasquín del Monte, esta Manifestación rinde homenaje al espíritu que protege los caminos, las montañas y las quebradas.</p>
-            <p class="m-price"><b>$10.000</b> <span>330 ml</span></p>
           </div>
         </article>
         <article class="m-card reveal" onclick="openManifestacion('bachue')">
@@ -1075,7 +1069,6 @@ en aquello que permanece cuando todo lo demás cambia.</p>
             <h3 class="m-name">Bachué</h3>
             <p class="m-ing">Pale Ale con frutos rojos</p>
             <p class="m-myth">Cuenta la tradición muisca que, cuando el mundo aún buscaba su equilibrio, Bachué emergió de las aguas de la Laguna de Iguaque llevando consigo el origen de un pueblo. La historia continúa viva en la memoria de Boyacá.</p>
-            <p class="m-price"><b>$10.500</b> <span>330 ml</span></p>
           </div>
         </article>
         <article class="m-card reveal" onclick="openManifestacion('chiminigagua')">
@@ -1087,7 +1080,6 @@ en aquello que permanece cuando todo lo demás cambia.</p>
             <h3 class="m-name">Chiminigagua</h3>
             <p class="m-ing">Pale Ale con café</p>
             <p class="m-myth">La tradición muisca cuenta que, antes de la existencia del Sol y la Luna, Chiminigagua iluminó el universo liberando las primeras aves portadoras de luz. Todo comenzó a revelarse entre la oscuridad y el resplandor.</p>
-            <p class="m-price"><b>$10.500</b> <span>330 ml</span></p>
           </div>
         </article>
         <article class="m-card reveal" onclick="openManifestacion('bochica')">
@@ -1099,7 +1091,6 @@ en aquello que permanece cuando todo lo demás cambia.</p>
             <h3 class="m-name">Bochica</h3>
             <p class="m-ing">Belgian Tripel</p>
             <p class="m-myth">Inspirada en el mito de Bochica, el gran maestro y civilizador de los Muiscas: la sabiduría ancestral que guió a los primeros pueblos del altiplano.</p>
-            <p class="m-price"><b>$10.500</b> <span>330 ml</span></p>
           </div>
         </article>
         <article class="m-card reveal" onclick="openManifestacion('chibchacum')">
@@ -1111,7 +1102,6 @@ en aquello que permanece cuando todo lo demás cambia.</p>
             <h3 class="m-name">Chibchacum</h3>
             <p class="m-ing">Baltic Porter</p>
             <p class="m-myth">Inspirada en el mito de Chibchacum, la fuerza ancestral que habita las montañas, las lluvias y los ríos sagrados de los Muiscas.</p>
-            <p class="m-price"><b>$11.500</b> <span>330 ml</span></p>
           </div>
         </article>
         <article class="m-card reveal" onclick="openManifestacion('nemcatacoa')">
@@ -1123,7 +1113,6 @@ en aquello que permanece cuando todo lo demás cambia.</p>
             <h3 class="m-name">Nemcatacoa</h3>
             <p class="m-ing">Belgian Dubbel</p>
             <p class="m-myth">Inspirada en el mito de Nemcatacoa, la presencia sagrada ligada al arte, la música y la embriaguez ritual de la tradición Muisca.</p>
-            <p class="m-price"><b>$11.500</b> <span>330 ml</span></p>
           </div>
         </article>
         <article class="m-card reveal" onclick="openManifestacion('chia')">
@@ -1135,7 +1124,6 @@ en aquello que permanece cuando todo lo demás cambia.</p>
             <h3 class="m-name">Chía</h3>
             <p class="m-ing">Pilsner</p>
             <p class="m-myth">Inspirada en el mito de Chía, la diosa de la luna que guía los ciclos del tiempo, la fertilidad de la tierra y las aguas del altiplano.</p>
-            <p class="m-price"><b>$10.000</b> <span>330 ml</span></p>
           </div>
         </article>
         <article class="m-card reveal" onclick="openManifestacion('bague')">
@@ -1147,7 +1135,6 @@ en aquello que permanece cuando todo lo demás cambia.</p>
             <h3 class="m-name">Bagüe</h3>
             <p class="m-ing">Blond Ale</p>
             <p class="m-myth">Inspirada en Bagüe, la gran madre primordial de la tradición Muisca, y en el profundo silencio del universo naciente.</p>
-            <p class="m-price"><b>$10.500</b> <span>330 ml</span></p>
           </div>
         </article>
         <article class="m-card reveal" onclick="openManifestacion('sombreron')">
@@ -1159,7 +1146,6 @@ en aquello que permanece cuando todo lo demás cambia.</p>
             <h3 class="m-name">El Sombrerón</h3>
             <p class="m-ing">Black IPA</p>
             <p class="m-myth">Inspirada en la leyenda del Sombrerón, el enigmático guardián de los bosques andinos que recorre la noche con su gran sombrero y dos perros negros.</p>
-            <p class="m-price"><b>$12.000</b> <span>330 ml</span></p>
           </div>
         </article>
         <article class="m-card m-card-wide reveal" onclick="openManifestacion('cura')">
@@ -1171,7 +1157,6 @@ en aquello que permanece cuando todo lo demás cambia.</p>
             <h3 class="m-name">El Cura sin Cabeza</h3>
             <p class="m-ing">Stout con nitrógeno</p>
             <p class="m-myth">Inspirada en la leyenda del Cura sin Cabeza, esta Manifestación revive las sombras que recorren las calles coloniales y los ecos de una culpa sin redención.</p>
-            <p class="m-price"><b>$12.000</b> <span>330 ml</span></p>
           </div>
         </article>
       </div>
@@ -1193,7 +1178,7 @@ en aquello que permanece cuando todo lo demás cambia.</p>
             <p class="lt-b">Las demás Manifestaciones van y vienen con la época del año. Su disponibilidad varía según la necesidad, o se elaboran por pedido especial. Por ejemplo, El Cura sin Cabeza acompaña la Semana Santa y el final de octubre y noviembre.</p>
           </div>
         </div>
-        <p style="margin-top:1.8rem;font-size:.9rem;color:rgba(255,255,255,.3);line-height:1.7">Lata, botella y barril disponibles en toda la oferta, según la Manifestación. Los precios corresponden a la presentación de 330 ml.</p>
+        <p style="margin-top:1.8rem;font-size:.9rem;color:rgba(255,255,255,.3);line-height:1.7">Lata, botella y barril disponibles en toda la oferta, según la Manifestación.</p>
       </div>
   </section>
 
@@ -1310,15 +1295,14 @@ const manifestaciones = {
             description: `
                     <p>Antes de convertirse en una nueva Manifestación, cada receta comienza como una exploración. En el Laboratorio Brebatos nacen las ideas, los ingredientes y las combinaciones que, con el tiempo, podrán convertirse en nuevas historias para el territorio.</p>
                     <p>La primera Manifestación Operativa: Nº 001. La cerveza de la casa.</p>
-                `,
-            ficha: {
+                    <p class="d-invima">Registro INVIMA 2026L-0014907</p>
+                `,            ficha: {
                     'Estilo': 'India Pale Ale (IPA)',
                     'Alcohol': '5.0% Alc./Vol.',
                     'Aroma': 'Cítrico, floral, resinoso',
                     'Sabor': 'Lupulado, frutal, balanceado',
                     'Color': 'Dorado brillante',
                     'Presentaciones': 'Botella 330 ml · Lata 330 ml · Barril 20 L',
-                    'Registro INVIMA': '2026L-0014907',
                     'Precio': '$11.500 · botella 330 ml'
             },
             mensaje: 'Deseo conversar sobre la Manifestación Brebatos IPA'
@@ -1333,8 +1317,8 @@ const manifestaciones = {
             description: `
                     <p>En la tradición muisca, Sie representa el agua que da vida al territorio y acompaña el devenir de sus habitantes.</p>
                     <p>Esta Manifestación rinde homenaje a ese elemento esencial, donde cada corriente conserva la memoria de la montaña y el origen de sus historias.</p>
-                `,
-            ficha: {
+                    <p class="d-invima">Registro INVIMA 2022L-0011552</p>
+                `,            ficha: {
                     'Estilo': 'Irish Red Ale con quinua y flor de Jamaica',
                     'Alcohol': '4.11% Alc./Vol.',
                     'Aroma': 'Notas florales delicadas, ligero caramelo y un fondo herbal muy limpio.',
@@ -1343,7 +1327,6 @@ const manifestaciones = {
                     'Color': 'Rojo cobrizo con destellos rubí y espuma de tono marfil.',
                     'Maridajes': 'Trucha, salmón, cerdo glaseado, pollo a las brasas, quesos semimaduros, embutidos artesanales, ensaladas con frutos secos, postres de frutos rojos.',
                     'Presentaciones': 'Botella 330 ml · Lata 330 ml · Barril 20 L',
-                    'Registro INVIMA': '2022L-0011552',
                     'Precio': '$10.000 · botella 330 ml'
             },
             mensaje: 'Deseo conversar sobre la Manifestación Sie'
@@ -1358,8 +1341,8 @@ const manifestaciones = {
             description: `
                     <p>Una cerveza artesanal Rubia Tipo Ale inspirada en la luz que anuncia el inicio de cada jornada. Elaborada con frutos amarillos que aportan frescura, aroma y un carácter frutal equilibrado.</p>
                     <p>La primera luz que despierta el territorio.</p>
-                `,
-            ficha: {
+                    <p class="d-invima">Registro INVIMA 2017L-0008685</p>
+                `,            ficha: {
                     'Estilo': 'Rubia Tipo Ale con frutos amarillos',
                     'Alcohol': '4.6% Alc./Vol.',
                     'Aroma': 'Notas frutales de mango, piña y maracuyá, con un fondo floral y cítrico muy fresco.',
@@ -1368,7 +1351,6 @@ const manifestaciones = {
                     'Color': 'Dorado brillante con reflejos pajizos y espuma blanca persistente.',
                     'Maridajes': 'Pescados blancos, ceviches, pollo al curry, cerdo a la parrilla, ensaladas tropicales, quesos frescos, cocina asiática, postres de frutas.',
                     'Presentaciones': 'Botella 330 ml · Lata 330 ml · Barril 20 L',
-                    'Registro INVIMA': '2017L-0008685',
                     'Precio': '$10.500 · botella 330 ml'
             },
             mensaje: 'Deseo conversar sobre la Manifestación Sué'
@@ -1384,8 +1366,8 @@ const manifestaciones = {
                     <p>Entre los senderos donde el bosque conserva su memoria, la tradición oral habla de un guardián que protege los secretos de la naturaleza.</p>
                     <p>Esta Manifestación rinde homenaje a esos relatos que sobreviven gracias a quienes aún los cuentan.</p>
                     <p>Los aromas del bosque en una Pale Ale.</p>
-                `,
-            ficha: {
+                    <p class="d-invima">Registro INVIMA 2026L-0014926</p>
+                `,            ficha: {
                     'Estilo': 'Pale Ale con jengibre, cúrcuma y cáscara de naranja',
                     'Alcohol': '5.0% Alc./Vol.',
                     'Aroma': 'Especiado, cítrico, herbal.',
@@ -1395,7 +1377,6 @@ const manifestaciones = {
                     'Ingredientes': 'Jengibre, cúrcuma, cáscara de naranja',
                     'Maridajes': 'Pollo a la parrilla, pescados blancos, cocina asiática, comida tailandesa, quesos semicurados, platos con curry suave.',
                     'Presentaciones': 'Botella 330 ml · Lata 330 ml · Barril 20 L',
-                    'Registro INVIMA': '2026L-0014926',
                     'Precio': '$10.500 · botella 330 ml'
             },
             mensaje: 'Deseo conversar sobre la Manifestación El Duende'
@@ -1410,8 +1391,8 @@ const manifestaciones = {
             description: `
                     <p>El guardián del bosque. Inspirada en la leyenda del Hojarasquín del Monte, esta cerveza rinde homenaje al espíritu que protege los caminos, las montañas y las quebradas.</p>
                     <p>Bebe el bosque. Abraza la vida silvestre.</p>
-                `,
-            ficha: {
+                    <p class="d-invima">Registro INVIMA 2026L-0015227</p>
+                `,            ficha: {
                     'Estilo': 'Pale Ale con hierbabuena',
                     'Alcohol': '5.5% Alc./Vol.',
                     'Amargor': '~28 IBU',
@@ -1422,7 +1403,6 @@ const manifestaciones = {
                     'Ingredientes': 'Malta pale, lúpulo, levadura, hierbabuena',
                     'Maridajes': 'Ceviches, ensaladas frescas, pollo a la parrilla, quesos frescos, trucha, platos con hierbas.',
                     'Presentaciones': 'Botella 330 ml · Lata 330 ml · Barril 20 L',
-                    'Registro INVIMA': '2026L-0015227',
                     'Precio': '$10.000 · botella 330 ml'
             },
             mensaje: 'Deseo conversar sobre la Manifestación El Hojarasquín'
@@ -1438,8 +1418,8 @@ const manifestaciones = {
                     <p>Cuenta la tradición muisca que, cuando el mundo aún buscaba su equilibrio, Bachué emergió de las aguas de la Laguna de Iguaque llevando consigo el origen de un pueblo.</p>
                     <p>Esta Manifestación rinde homenaje a ese relato ancestral e invita a descubrir una historia que continúa viva en la memoria de Boyacá.</p>
                     <p>La Madre de la Humanidad.</p>
-                `,
-            ficha: {
+                    <p class="d-invima">Registro INVIMA 2022L-0011528</p>
+                `,            ficha: {
                     'Estilo': 'Pale Ale con adición de frutos rojos',
                     'Alcohol': '4.18% Alc./Vol.',
                     'Amargor': '22 IBU',
@@ -1464,8 +1444,8 @@ const manifestaciones = {
                     <p>La tradición muisca cuenta que, antes de la existencia del Sol y la Luna, Chiminigagua iluminó el universo liberando las primeras aves portadoras de luz.</p>
                     <p>Esta Manifestación interpreta ese instante primordial, donde todo comenzó a revelarse entre la oscuridad y el resplandor.</p>
                     <p>La primera luz.</p>
-                `,
-            ficha: {
+                    <p class="d-invima">Registro INVIMA 2026L-0014923</p>
+                `,            ficha: {
                     'Estilo': 'Pale Ale con adición de café tipo exportación',
                     'Alcohol': '5.0% Alc./Vol.',
                     'Amargor': '25 IBU',
@@ -1490,8 +1470,8 @@ const manifestaciones = {
             description: `
                     <p>Inspirada en el mito de Bochica, el gran maestro y civilizador de los Muiscas: la sabiduría ancestral que guió a los primeros pueblos del altiplano.</p>
                     <p>La manifestación del amanecer.</p>
-                `,
-            ficha: {
+                    <p class="d-invima">Registro INVIMA 2026L-0014985</p>
+                `,            ficha: {
                     'Estilo': 'Belgian Tripel',
                     'Alcohol': '8.0% Alc./Vol.',
                     'Amargor': '~28 IBU',
@@ -1502,7 +1482,6 @@ const manifestaciones = {
                     'Ingredientes': 'Malta pilsner, azúcar candi, lúpulo, levadura belga',
                     'Maridajes': 'Pescados al horno, mariscos, pollo en salsa cremosa, quesos suaves, cocina asiática, postres de frutas.',
                     'Presentaciones': 'Botella 330 ml · Lata 330 ml · Barril 20 L',
-                    'Registro INVIMA': '2026L-0014985',
                     'Precio': '$10.500 · botella 330 ml'
             },
             mensaje: 'Deseo conversar sobre la Manifestación Bochica'
@@ -1517,8 +1496,8 @@ const manifestaciones = {
             description: `
                     <p>Inspirada en el mito de Chibchacum, la fuerza ancestral que habita las montañas, las lluvias y los ríos sagrados de los Muiscas.</p>
                     <p>El peso de la tormenta.</p>
-                `,
-            ficha: {
+                    <p class="d-invima">Registro INVIMA 2026L-0015073</p>
+                `,            ficha: {
                     'Estilo': 'Baltic Porter',
                     'Alcohol': '8.0% Alc./Vol.',
                     'Amargor': '~30 IBU',
@@ -1529,7 +1508,6 @@ const manifestaciones = {
                     'Ingredientes': 'Malta base, malta oscura, lúpulo, levadura',
                     'Maridajes': 'Carnes ahumadas, guisos, cerdo, quesos azules, chocolate, postres de café.',
                     'Presentaciones': 'Botella 330 ml · Lata 330 ml · Barril 20 L',
-                    'Registro INVIMA': '2026L-0015073',
                     'Precio': '$11.500 · botella 330 ml'
             },
             mensaje: 'Deseo conversar sobre la Manifestación Chibchacum'
@@ -1544,8 +1522,8 @@ const manifestaciones = {
             description: `
                     <p>Inspirada en el mito de Nemcatacoa, la presencia sagrada ligada al arte, la música y la embriaguez ritual de la tradición Muisca.</p>
                     <p>El fuego de la celebración.</p>
-                `,
-            ficha: {
+                    <p class="d-invima">Registro INVIMA 2026L-0015172</p>
+                `,            ficha: {
                     'Estilo': 'Belgian Dubbel',
                     'Alcohol': '7.0% Alc./Vol.',
                     'Amargor': '~22 IBU',
@@ -1556,7 +1534,6 @@ const manifestaciones = {
                     'Ingredientes': 'Maltas pilsner y Múnich, azúcar candi, lúpulo, levadura belga',
                     'Maridajes': 'Carnes asadas, cerdo, quesos maduros, empanadas, chocolate, postres de frutos secos.',
                     'Presentaciones': 'Botella 330 ml · Lata 330 ml · Barril 20 L',
-                    'Registro INVIMA': '2026L-0015172',
                     'Precio': '$11.500 · botella 330 ml'
             },
             mensaje: 'Deseo conversar sobre la Manifestación Nemcatacoa'
@@ -1571,8 +1548,8 @@ const manifestaciones = {
             description: `
                     <p>Inspirada en el mito de Chía, la diosa de la luna que guía los ciclos del tiempo, la fertilidad de la tierra y las aguas del altiplano.</p>
                     <p>El reflejo de la luna.</p>
-                `,
-            ficha: {
+                    <p class="d-invima">Registro INVIMA 2026L-0015126</p>
+                `,            ficha: {
                     'Estilo': 'Pilsner',
                     'Alcohol': '5.0% Alc./Vol.',
                     'Amargor': '~28 IBU',
@@ -1583,7 +1560,6 @@ const manifestaciones = {
                     'Ingredientes': 'Malta pilsner, lúpulo floral, levadura lager',
                     'Maridajes': 'Ceviches, mariscos, pescado frito, pollo, ensaladas, empanadas.',
                     'Presentaciones': 'Botella 330 ml · Lata 330 ml · Barril 20 L',
-                    'Registro INVIMA': '2026L-0015126',
                     'Precio': '$10.000 · botella 330 ml'
             },
             mensaje: 'Deseo conversar sobre la Manifestación Chía'
@@ -1598,8 +1574,8 @@ const manifestaciones = {
             description: `
                     <p>Inspirada en Bagüe, la gran madre primordial de la tradición Muisca, y en el profundo silencio del universo naciente.</p>
                     <p>El silencio de la creación.</p>
-                `,
-            ficha: {
+                    <p class="d-invima">Registro INVIMA 2026L-0015342</p>
+                `,            ficha: {
                     'Estilo': 'Blond Ale',
                     'Alcohol': '5.0% Alc./Vol.',
                     'Amargor': '~20 IBU',
@@ -1610,7 +1586,6 @@ const manifestaciones = {
                     'Ingredientes': 'Malta pale, lúpulo, levadura',
                     'Maridajes': 'Pollo a la parrilla, pescados blancos, ensaladas, quesos frescos, arepas, cocina suave.',
                     'Presentaciones': 'Botella 330 ml · Lata 330 ml · Barril 20 L',
-                    'Registro INVIMA': '2026L-0015342',
                     'Precio': '$10.500 · botella 330 ml'
             },
             mensaje: 'Deseo conversar sobre la Manifestación Bagüe'
@@ -1625,8 +1600,8 @@ const manifestaciones = {
             description: `
                     <p>Inspirada en la leyenda del Sombrerón, el enigmático guardián de los bosques andinos que recorre la noche con su gran sombrero y dos perros negros.</p>
                     <p>El eco de lo prohibido.</p>
-                `,
-            ficha: {
+                    <p class="d-invima">Registro INVIMA 2026L-0015253</p>
+                `,            ficha: {
                     'Estilo': 'Black IPA',
                     'Alcohol': '6.5% Alc./Vol.',
                     'Amargor': '~55 IBU',
@@ -1637,7 +1612,6 @@ const manifestaciones = {
                     'Ingredientes': 'Malta base, malta tostada, lúpulo cítrico, levadura',
                     'Maridajes': 'Carnes a la parrilla, hamburguesas, barbacoa, quesos azules, chocolate amargo, comida ahumada.',
                     'Presentaciones': 'Botella 330 ml · Lata 330 ml · Barril 20 L',
-                    'Registro INVIMA': '2026L-0015253',
                     'Precio': '$12.000 · botella 330 ml'
             },
             mensaje: 'Deseo conversar sobre la Manifestación El Sombrerón'
@@ -1653,8 +1627,8 @@ const manifestaciones = {
                     <p>Inspirada en la leyenda del Cura sin Cabeza, esta cerveza revive las sombras que recorren las calles coloniales y los ecos de una culpa sin redención.</p>
                     <p>La penitencia eterna.</p>
                     <p>Servida con nitrógeno. Acompaña la Semana Santa y el final de octubre y noviembre.</p>
-                `,
-            ficha: {
+                    <p class="d-invima">Registro INVIMA 2026L-0015078</p>
+                `,            ficha: {
                     'Estilo': 'Stout (nitro)',
                     'Alcohol': '7.5% Alc./Vol.',
                     'Amargor': '~40 IBU',
@@ -1665,7 +1639,6 @@ const manifestaciones = {
                     'Ingredientes': 'Malta base, malta tostada, lúpulo, levadura',
                     'Maridajes': 'Carnes asadas, cerdo ahumado, quesos curados, chocolate amargo, postres de café, guisos.',
                     'Presentaciones': 'Botella 330 ml · Lata 330 ml · Barril 20 L',
-                    'Registro INVIMA': '2026L-0015078',
                     'Precio': '$12.000 · botella 330 ml'
             },
             mensaje: 'Deseo conversar sobre la Manifestación El Cura sin Cabeza'
