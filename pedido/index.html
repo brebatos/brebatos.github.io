@@ -44,7 +44,7 @@
   <img src="../Logo_ICONWH_Brebatos.png" alt="Brebatos">
   <div class="k">Pedido de custodios</div>
   <h1>Arma tu pedido</h1>
-  <div class="quien" id="quien">Precios de la lista de custodio.</div>
+  <div class="quien" id="quien">Abre el link que te envió Brebatos para ver tus precios.</div>
 </div>
 
 <main>
@@ -107,13 +107,6 @@ var CATALOGO = {
   cura:{sku:'R10-330',title:'El Cura sin Cabeza',sub:'Stout con nitrógeno'}
 };
 
-/* Lista de custodio del libro de precios del kit. */
-var PRECIO_CUSTODIO = {
-  'R04-330':8000,'R02-330':7000,'R03-330':7500,'R08-330':7500,'R13-330':7000,
-  'R01-330':7500,'R09-330':7500,'R06-330':7500,'R07-330':8000,'R11-330':8000,
-  'R12-330':7000,'R15-330':7500,'R14-330':8500,'R10-330':8500
-};
-
 var MINIMO = 24, MAX_REFS = 2, WHATSAPP = '573052587559';
 var KIT_PRECIOS = 'https://script.google.com/macros/s/AKfycbzAWdkbxAPOkaJ2EMlPJ0Vw4vkWyBhlLjQO-Xv0gvQWGXOeBCyUFEgsDTf8DXrRPI-Jjw/exec';
 var DISPONIBILIDAD = null;
@@ -123,7 +116,8 @@ var TOKEN = new URLSearchParams(location.search).get('t') || '';
 var lineas = [];
 
 function pesos(n){ return '$' + Number(n||0).toLocaleString('es-CO'); }
-function precio(ref){ var sku = CATALOGO[ref].sku; return PRECIOS[sku] || PRECIO_CUSTODIO[sku] || 0; }
+function precio(ref){ var sku = CATALOGO[ref].sku; return PRECIOS[sku] || null; }
+function precioTxt(ref){ var p = precio(ref); return p ? pesos(p) : 'por confirmar'; }
 function tope(ref){
   var d = DISPONIBILIDAD || RESPALDO;
   var b = d.botellas ? (d.botellas[ref]||0) : 0;
@@ -145,8 +139,8 @@ function pintarSelector(){
     var t = tope(k);
     var o = document.createElement('option');
     o.value = k;
-    o.textContent = CATALOGO[k].title + ' · ' + CATALOGO[k].sub + ' · ' + pesos(precio(k)) +
-      ' · quedan ' + t.total;
+    o.textContent = CATALOGO[k].title + ' · ' + CATALOGO[k].sub +
+      (precio(k) ? ' · ' + pesos(precio(k)) : '') + ' · quedan ' + t.total;
     sel.appendChild(o);
   });
   if (antes) sel.value = antes;
@@ -161,15 +155,16 @@ function pintar(){
     nom.textContent = CATALOGO[l.ref].title;
     var q = document.createElement('span');
     q.className = 'q';
-    q.textContent = l.cant + ' × ' + pesos(precio(l.ref)) + ' = ' + pesos(l.cant*precio(l.ref));
+    q.textContent = l.cant + ' × ' + precioTxt(l.ref) + (precio(l.ref) ? ' = ' + pesos(l.cant*precio(l.ref)) : '');
     var x = document.createElement('button');
     x.className = 'quitar'; x.textContent = 'quitar';
     x.onclick = function(){ lineas.splice(i,1); pintar(); };
     li.appendChild(nom); li.appendChild(q); li.appendChild(x);
     ul.appendChild(li);
   });
-  var total = 0; lineas.forEach(function(l){ total += l.cant*precio(l.ref); });
-  document.getElementById('total').textContent = pesos(total);
+  var total = 0, hayPrecio = true;
+  lineas.forEach(function(l){ if (precio(l.ref)) total += l.cant*precio(l.ref); else hayPrecio = false; });
+  document.getElementById('total').textContent = hayPrecio ? pesos(total) : 'por confirmar';
   var av = document.getElementById('aviso');
   av.textContent = '';
   if (!lineas.length) av.textContent = 'Agrega al menos una referencia.';
@@ -215,11 +210,11 @@ function textoPedido(){
     total += l.cant*p;
     L.push((i+1) + '. ' + CATALOGO[l.ref].title + ' (' + CATALOGO[l.ref].sub + ')');
     L.push('Botella 330 ml x ' + l.cant);
-    L.push(pesos(p) + ' c/u = ' + pesos(l.cant*p));
+    if (p) L.push(pesos(p) + ' c/u = ' + pesos(l.cant*p));
     L.push('');
   });
   L.push('Total: ' + unidadesTotales() + ' unidades');
-  L.push('Valor: ' + pesos(total));
+  if (total) L.push('Valor: ' + pesos(total));
   L.push('');
   L.push('¿Me confirmas existencias y entrega?');
   return L.join('\n');
@@ -234,18 +229,27 @@ function enviar(){
 /* Precios del cliente: si el link trae token, se piden al kit (JSONP).
    Sin token queda la lista de custodio. */
 function cargarPrecios(){
-  if (!TOKEN) return;
+  if (!TOKEN) { sinPrecios_('Abre el link que te envió Brebatos para ver tus precios.'); return; }
   window.__preciosKit = function(d){
-    if (!d || !d.ok) return;
-    if (d.cliente) {
-      document.getElementById('quien').textContent = 'Precios de ' + d.cliente + '.';
-    }
-    if (d.precios) { PRECIOS = d.precios; pintarSelector(); pintar(); }
+    if (!d || !d.ok) { sinPrecios_('Este link no sirve o venció. Pídele uno nuevo a Brebatos.'); return; }
+    if (d.cliente) document.getElementById('quien').textContent = 'Precios de ' + d.cliente + '.';
+    if (d.precios) { PRECIOS = d.precios; }
+    pintarSelector(); pintar();
   };
   var s = document.createElement('script');
   s.src = KIT_PRECIOS + '?api=precios&t=' + encodeURIComponent(TOKEN) + '&cb=__preciosKit';
   s.onerror = function(){ /* se queda la lista de custodio */ };
   document.body.appendChild(s);
+}
+
+/* Sin llave válida no se muestra ningún precio: ni la lista de custodio ni un
+   promedio. El cliente ve sus referencias y existencias, y Brebatos confirma. */
+function sinPrecios_(mensaje){
+  PRECIOS = {};
+  document.getElementById('quien').textContent = mensaje;
+  document.getElementById('nota').textContent = 'Los precios te los confirma Brebatos al recibir el pedido. ' +
+    document.getElementById('nota').textContent;
+  pintarSelector(); pintar();
 }
 
 function cargarDisponibilidad(){
