@@ -99,6 +99,32 @@ body{background:var(--black);color:#e7e5e4;font-family:"EB Garamond",serif;overf
 .m-title{font-family:"Cormorant Garamond",serif;font-size:1.5rem;font-style:italic;font-weight:400;color:rgba(255,255,255,.9)}
 .m-sub{font-size:.88rem;color:rgba(255,255,255,.38);margin-top:.25rem}
 
+/* CATÁLOGO v12 · MANIFESTACIONES */
+.m-card{background:var(--ink)}
+.m-media{aspect-ratio:4/5;overflow:hidden;position:relative}
+.m-media .m-card-img{width:100%;height:100%;object-fit:cover;object-position:center 18%}
+.m-body{padding:1.5rem 1.4rem 1.7rem}
+.m-line{font-family:"Cinzel",serif;font-size:.5rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);opacity:.75;display:block;margin-bottom:.7rem;line-height:1.6}
+.m-name{font-family:"Cormorant Garamond",serif;font-size:1.7rem;font-weight:400;color:rgba(255,255,255,.92);line-height:1.15;font-style:italic}
+.m-ing{font-size:.92rem;color:rgba(255,255,255,.42);margin-top:.4rem;line-height:1.5}
+.m-myth{font-family:"Cormorant Garamond",serif;font-size:1rem;line-height:1.75;color:rgba(231,229,228,.55);margin-top:1rem}
+.m-price{font-family:"Cinzel",serif;font-size:.52rem;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.32);margin-top:1.2rem;display:flex;align-items:baseline;gap:.6rem}
+.m-price b{font-family:"Cormorant Garamond",serif;font-size:1.3rem;font-weight:500;letter-spacing:0;text-transform:none;color:var(--gold)}
+.m-card-lab{grid-column:1/-1;background:linear-gradient(135deg,rgba(201,162,39,.1),rgba(8,6,4,0) 62%),var(--ink);border:1px solid rgba(201,162,39,.16)}
+.m-card-lab .m-body{padding:2.6rem 2.2rem}
+.m-card-lab .m-name{font-size:clamp(1.9rem,4vw,2.6rem)}
+.m-card-lab .m-myth{max-width:660px}
+.lt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;margin-top:2.2rem}
+.lt-h{font-family:"Cinzel",serif;font-size:.55rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);opacity:.7;margin-bottom:.7rem}
+.lt-b{font-size:.98rem;line-height:1.8;color:rgba(231,229,228,.5)}
+@media(max-width:768px){.m-grid{grid-template-columns:1fr!important}.lt-grid{grid-template-columns:1fr;gap:1.6rem}.m-body{padding:1.3rem 1.2rem 1.5rem}.m-name{font-size:1.5rem}}
+
+.m-card-wide{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,42%) minmax(0,58%)}
+.m-card-wide .m-media{aspect-ratio:auto;height:100%;min-height:320px}
+.m-card-wide .m-body{display:flex;flex-direction:column;justify-content:center;padding:2.2rem 2.2rem}
+.m-card-wide .m-name{font-size:clamp(1.8rem,3.4vw,2.4rem)}
+@media(max-width:768px){.m-card-wide{grid-template-columns:1fr}.m-card-wide .m-media{aspect-ratio:4/5;height:auto;min-height:0}.m-card-wide .m-body{padding:1.3rem 1.2rem 1.5rem}}
+
 /* MODAL */
 #manifestacion-detail{display:none;position:fixed;inset:0;background:rgba(8,6,4,.98);z-index:500;overflow-y:auto;opacity:0;transition:opacity .8s ease}
 #manifestacion-detail.visible{display:block;opacity:1}
@@ -858,7 +884,7 @@ en aquello que permanece cuando todo lo demás cambia.</p>
 <!-- ══ MANIFESTACIÓN MODAL ══ -->
 <div id="manifestacion-detail">
   <button class="d-close" onclick="closeManifestacionDetail()">Cerrar</button>
-  <div class="d-hero">
+  <div class="d-hero" id="detail-hero">
     <img loading="lazy" decoding="async" id="detail-hero-img" src="" alt="">
     <div style="position:absolute;inset:0;background:linear-gradient(to top,#080604 0%,rgba(8,6,4,.45) 45%,rgba(8,6,4,.08) 100%)"></div>
     <div style="position:absolute;bottom:0;left:0;right:0;padding:2rem 4rem">
@@ -885,18 +911,12 @@ en aquello que permanece cuando todo lo demás cambia.</p>
         <button class="btn-mail" onclick="abrirEmail()">Iniciar por Email</button>
       </div>
     </div>
-    <div>
+    <div id="detail-material-block">
       <p style="font-family:Cinzel,serif;font-size:.55rem;letter-spacing:.42em;text-transform:uppercase;color:rgba(255,255,255,.28);margin-bottom:1.2rem">La Manifestación Material</p>
       <div style="aspect-ratio:16/9;overflow:hidden;border:1px solid rgba(255,255,255,.06)">
         <img loading="lazy" decoding="async" id="detail-final-img" src="" alt="" style="width:100%;height:100%;object-fit:cover">
       </div>
       <p style="font-size:.88rem;margin-top:.9rem;font-style:italic;text-align:center;color:rgba(255,255,255,.28)">Así se presenta la manifestación una vez materializada.</p>
-      <div style="margin-top:3rem;text-align:center">
-        <p style="font-family:Cinzel,serif;font-size:.55rem;letter-spacing:.42em;text-transform:uppercase;color:rgba(255,255,255,.28);margin-bottom:1.2rem">Etiqueta</p>
-        <div style="aspect-ratio:16/9;overflow:hidden;border:1px solid rgba(255,255,255,.06)">
-          <img loading="lazy" decoding="async" id="detail-etiqueta-img" src="" alt="Etiqueta de la manifestación" style="width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 10px 30px rgba(0,0,0,.55))">
-        </div>
-      </div>
     </div>
   </div>
 </div>
@@ -988,72 +1008,193 @@ en aquello que permanece cuando todo lo demás cambia.</p>
         <h2 class="section-h reveal rd1">Manifestaciones</h2>
         <p class="reveal rd2" style="margin-top:.8rem;color:rgba(255,255,255,.38);font-size:1.05rem;max-width:520px">Cada manifestación es el encuentro entre ingrediente, tiempo y memoria. No se imponen: se revelan.</p>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:1.5rem">
-        <div class="m-card reveal" onclick="openManifestacion('cafe')" style="background:var(--ink)">
-          <div style="aspect-ratio:4/3;overflow:hidden;position:relative">
-            <img loading="lazy" decoding="async" src="cafe.webp" alt="Café" class="m-card-img">
-            <div class="m-overlay"></div>
-            <div class="m-info"><span class="m-tag">Memoria del fuego</span><div class="m-title">Manifestación de Café</div><div class="m-sub">Coffee Pale Ale &middot; 5% ABV</div></div>
+      <div class="m-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:1.5rem">
+        <article class="m-card m-card-lab reveal" onclick="openManifestacion('ipa')">
+          <div class="m-body">
+            <span class="m-line">La Casa · Manifestación Operativa Nº 001</span>
+            <h3 class="m-name">Brebatos IPA</h3>
+            <p class="m-ing">India Pale Ale</p>
+            <p class="m-myth">Antes de convertirse en una nueva Manifestación, cada receta comienza como una exploración. En el Laboratorio Brebatos nacen las ideas, los ingredientes y las combinaciones que, con el tiempo, podrán convertirse en nuevas historias para el territorio.</p>
+            <p class="m-price"><b>$11.500</b> <span>330 ml</span></p>
           </div>
-        </div>
-        <div class="m-card reveal rd1" onclick="openManifestacion('chamba')" style="background:var(--ink)">
-          <div style="aspect-ratio:4/3;overflow:hidden;position:relative">
-            <img loading="lazy" decoding="async" src="chamba.webp" alt="Chamba" class="m-card-img">
-            <div class="m-overlay"></div>
-            <div class="m-info"><span class="m-tag">Memoria Solar</span><div class="m-title">Manifestación de frutos amarillos</div><div class="m-sub">Frutos Amarillos Pale Ale &middot; 4.6% ABV</div></div>
+        </article>
+        <article class="m-card reveal" onclick="openManifestacion('sie')">
+          <div class="m-media">
+            <img loading="lazy" decoding="async" src="sie.webp" alt="Sie, Irish Red Ale con quinua y flor de Jamaica" class="m-card-img">
           </div>
-        </div>
-        <div class="m-card reveal" onclick="openManifestacion('hierba')" style="background:var(--ink)">
-          <div style="aspect-ratio:4/3;overflow:hidden;position:relative">
-            <img loading="lazy" decoding="async" src="hierbabuena.webp" alt="Hierbabuena" class="m-card-img">
-            <div class="m-overlay"></div>
-            <div class="m-info"><span class="m-tag">Memoria fresca</span><div class="m-title">Manifestación de Hierbabuena</div><div class="m-sub">Herbal Pale Ale &middot; 5% ABV</div></div>
+          <div class="m-body">
+            <span class="m-line">La Línea</span>
+            <h3 class="m-name">Sie</h3>
+            <p class="m-ing">Irish Red Ale con quinua y flor de Jamaica</p>
+            <p class="m-myth">En la tradición muisca, Sie representa el agua que da vida al territorio y acompaña el devenir de sus habitantes. Cada corriente conserva la memoria de la montaña y el origen de sus historias.</p>
+            <p class="m-price"><b>$10.000</b> <span>330 ml</span></p>
           </div>
-        </div>
-        <div class="m-card reveal rd1" onclick="openManifestacion('jamaica')" style="background:var(--ink)">
-          <div style="aspect-ratio:4/3;overflow:hidden;position:relative">
-            <img loading="lazy" decoding="async" src="flor de jamaica.webp" alt="Jamaica" class="m-card-img">
-            <div class="m-overlay"></div>
-            <div class="m-info"><span class="m-tag">Memoria Carmesí</span><div class="m-title">Manifestación de Jamaica</div><div class="m-sub">Jamaica Irish Red &middot; 4.11% ABV</div></div>
+        </article>
+        <article class="m-card reveal" onclick="openManifestacion('sue')">
+          <div class="m-media">
+            <img loading="lazy" decoding="async" src="Sue.webp" alt="Sué, Rubia Tipo Ale con frutos amarillos" class="m-card-img">
           </div>
-        </div>
-        <div class="m-card reveal" onclick="openManifestacion('jengibre')" style="background:var(--ink)">
-          <div style="aspect-ratio:4/3;overflow:hidden;position:relative">
-            <img loading="lazy" decoding="async" src="Jengibre.webp" alt="Jengibre.webp" class="m-card-img">
-            <div class="m-overlay"></div>
-            <div class="m-info"><span class="m-tag">Memoria dorada</span><div class="m-title">Jengibre, Cúrcuma y Naranja</div><div class="m-sub">Spiced Pale Ale &middot; 5% ABV</div></div>
+          <div class="m-body">
+            <span class="m-line">La Línea</span>
+            <h3 class="m-name">Sué</h3>
+            <p class="m-ing">Rubia Tipo Ale con frutos amarillos</p>
+            <p class="m-myth">Una Rubia Tipo Ale inspirada en la luz que anuncia el inicio de cada jornada. Los frutos amarillos aportan frescura, aroma y un carácter frutal equilibrado.</p>
+            <p class="m-price"><b>$10.500</b> <span>330 ml</span></p>
           </div>
-        </div>
-        <div class="m-card reveal rd1" onclick="openManifestacion('cacao')" style="background:var(--ink)">
-          <div style="aspect-ratio:4/3;overflow:hidden;position:relative">
-            <img loading="lazy" decoding="async" src="cacao y clavo.webp" alt="Cacao" class="m-card-img">
-            <div class="m-overlay"></div>
-            <div class="m-info"><span class="m-tag">Memoria ancestral</span><div class="m-title">Manifestación de Cacao y Clavo</div><div class="m-sub">Chocolate Pale Ale &middot; 6.0% ABV</div></div>
+        </article>
+        <article class="m-card reveal" onclick="openManifestacion('duende')">
+          <div class="m-media">
+            <img loading="lazy" decoding="async" src="duende.webp" alt="El Duende, Pale Ale con jengibre, cúrcuma y cáscara de naranja" class="m-card-img">
           </div>
-        </div>
-        <div class="m-card reveal" onclick="openManifestacion('citricos')" style="background:var(--ink)">
-          <div style="aspect-ratio:4/3;overflow:hidden;position:relative">
-            <img loading="lazy" decoding="async" src="gruit.webp" alt="Cidrón, Limoncillo, Manzanilla y Toronjil" class="m-card-img">
-            <div class="m-overlay"></div>
-            <div class="m-info"><span class="m-tag">Memoria verde</span><div class="m-title">Manifestación de Cidrón, Limoncillo, Manzanilla y Toronjil</div><div class="m-sub">Herbal Pale Ale &middot; 8% ABV</div></div>
+          <div class="m-body">
+            <span class="m-line">La Línea</span>
+            <h3 class="m-name">El Duende</h3>
+            <p class="m-ing">Pale Ale con jengibre, cúrcuma y cáscara de naranja</p>
+            <p class="m-myth">Entre los senderos donde el bosque conserva su memoria, la tradición oral habla de un guardián que protege los secretos de la naturaleza. Esta Manifestación rinde homenaje a esos relatos que sobreviven gracias a quienes aún los cuentan.</p>
+            <p class="m-price"><b>$10.500</b> <span>330 ml</span></p>
           </div>
-        </div>
-        <div class="m-card reveal rd1" onclick="openManifestacion('silvestre')" style="background:var(--ink)">
-          <div style="aspect-ratio:4/3;overflow:hidden;position:relative">
-            <img loading="lazy" decoding="async" src="frutos rojos base.webp" alt="Fresa, Mora y Cereza" class="m-card-img">
-            <div class="m-overlay"></div>
-            <div class="m-info"><span class="m-tag">Memoria Silvestre</span><div class="m-title">Manifestación de Fresa, Mora y Cereza</div><div class="m-sub">Berry Pale Ale &middot; 4.18% ABV</div></div>
+        </article>
+        <article class="m-card reveal" onclick="openManifestacion('hojarasquin')">
+          <div class="m-media">
+            <img loading="lazy" decoding="async" src="Hojarasquin.webp" alt="El Hojarasquín, Pale Ale con hierbabuena" class="m-card-img">
           </div>
-        </div>
-        <div class="m-card reveal" onclick="openManifestacion('stout')" style="grid-column:1/-1;background:var(--ink)">
-          <div style="aspect-ratio:21/8;overflow:hidden;position:relative">
-            <img loading="lazy" decoding="async" src="stout.webp" alt="Stout" class="m-card-img">
-            <div class="m-overlay"></div>
-            <div class="m-info"><span class="m-tag">Memoria nocturna</span><div class="m-title">Manifestación Stout</div><div class="m-sub">Dry Irish Stout &middot; 6.5% ABV</div></div>
+          <div class="m-body">
+            <span class="m-line">La Línea</span>
+            <h3 class="m-name">El Hojarasquín</h3>
+            <p class="m-ing">Pale Ale con hierbabuena</p>
+            <p class="m-myth">El guardián del bosque. Inspirada en la leyenda del Hojarasquín del Monte, esta Manifestación rinde homenaje al espíritu que protege los caminos, las montañas y las quebradas.</p>
+            <p class="m-price"><b>$10.000</b> <span>330 ml</span></p>
           </div>
-        </div>
+        </article>
+        <article class="m-card reveal" onclick="openManifestacion('bachue')">
+          <div class="m-media">
+            <img loading="lazy" decoding="async" src="Bachue.webp" alt="Bachué, Pale Ale con frutos rojos" class="m-card-img">
+          </div>
+          <div class="m-body">
+            <span class="m-line">Temporada</span>
+            <h3 class="m-name">Bachué</h3>
+            <p class="m-ing">Pale Ale con frutos rojos</p>
+            <p class="m-myth">Cuenta la tradición muisca que, cuando el mundo aún buscaba su equilibrio, Bachué emergió de las aguas de la Laguna de Iguaque llevando consigo el origen de un pueblo. La historia continúa viva en la memoria de Boyacá.</p>
+            <p class="m-price"><b>$10.500</b> <span>330 ml</span></p>
+          </div>
+        </article>
+        <article class="m-card reveal" onclick="openManifestacion('chiminigagua')">
+          <div class="m-media">
+            <img loading="lazy" decoding="async" src="Chiminigagua Cafe.webp" alt="Chiminigagua, Pale Ale con café" class="m-card-img">
+          </div>
+          <div class="m-body">
+            <span class="m-line">Temporada</span>
+            <h3 class="m-name">Chiminigagua</h3>
+            <p class="m-ing">Pale Ale con café</p>
+            <p class="m-myth">La tradición muisca cuenta que, antes de la existencia del Sol y la Luna, Chiminigagua iluminó el universo liberando las primeras aves portadoras de luz. Todo comenzó a revelarse entre la oscuridad y el resplandor.</p>
+            <p class="m-price"><b>$10.500</b> <span>330 ml</span></p>
+          </div>
+        </article>
+        <article class="m-card reveal" onclick="openManifestacion('bochica')">
+          <div class="m-media">
+            <img loading="lazy" decoding="async" src="Bochica.webp" alt="Bochica, Belgian Tripel" class="m-card-img">
+          </div>
+          <div class="m-body">
+            <span class="m-line">Temporada</span>
+            <h3 class="m-name">Bochica</h3>
+            <p class="m-ing">Belgian Tripel</p>
+            <p class="m-myth">Inspirada en el mito de Bochica, el gran maestro y civilizador de los Muiscas: la sabiduría ancestral que guió a los primeros pueblos del altiplano.</p>
+            <p class="m-price"><b>$10.500</b> <span>330 ml</span></p>
+          </div>
+        </article>
+        <article class="m-card reveal" onclick="openManifestacion('chibchacum')">
+          <div class="m-media">
+            <img loading="lazy" decoding="async" src="Chibchacum.webp" alt="Chibchacum, Baltic Porter" class="m-card-img">
+          </div>
+          <div class="m-body">
+            <span class="m-line">Temporada</span>
+            <h3 class="m-name">Chibchacum</h3>
+            <p class="m-ing">Baltic Porter</p>
+            <p class="m-myth">Inspirada en el mito de Chibchacum, la fuerza ancestral que habita las montañas, las lluvias y los ríos sagrados de los Muiscas.</p>
+            <p class="m-price"><b>$11.500</b> <span>330 ml</span></p>
+          </div>
+        </article>
+        <article class="m-card reveal" onclick="openManifestacion('nemcatacoa')">
+          <div class="m-media">
+            <img loading="lazy" decoding="async" src="Nemcatacoa.webp" alt="Nemcatacoa, Belgian Dubbel" class="m-card-img">
+          </div>
+          <div class="m-body">
+            <span class="m-line">Temporada</span>
+            <h3 class="m-name">Nemcatacoa</h3>
+            <p class="m-ing">Belgian Dubbel</p>
+            <p class="m-myth">Inspirada en el mito de Nemcatacoa, la presencia sagrada ligada al arte, la música y la embriaguez ritual de la tradición Muisca.</p>
+            <p class="m-price"><b>$11.500</b> <span>330 ml</span></p>
+          </div>
+        </article>
+        <article class="m-card reveal" onclick="openManifestacion('chia')">
+          <div class="m-media">
+            <img loading="lazy" decoding="async" src="Chia.webp" alt="Chía, Pilsner" class="m-card-img">
+          </div>
+          <div class="m-body">
+            <span class="m-line">Temporada</span>
+            <h3 class="m-name">Chía</h3>
+            <p class="m-ing">Pilsner</p>
+            <p class="m-myth">Inspirada en el mito de Chía, la diosa de la luna que guía los ciclos del tiempo, la fertilidad de la tierra y las aguas del altiplano.</p>
+            <p class="m-price"><b>$10.000</b> <span>330 ml</span></p>
+          </div>
+        </article>
+        <article class="m-card reveal" onclick="openManifestacion('bague')">
+          <div class="m-media">
+            <img loading="lazy" decoding="async" src="Bague.webp" alt="Bagüe, Blond Ale" class="m-card-img">
+          </div>
+          <div class="m-body">
+            <span class="m-line">Temporada</span>
+            <h3 class="m-name">Bagüe</h3>
+            <p class="m-ing">Blond Ale</p>
+            <p class="m-myth">Inspirada en Bagüe, la gran madre primordial de la tradición Muisca, y en el profundo silencio del universo naciente.</p>
+            <p class="m-price"><b>$10.500</b> <span>330 ml</span></p>
+          </div>
+        </article>
+        <article class="m-card reveal" onclick="openManifestacion('sombreron')">
+          <div class="m-media">
+            <img loading="lazy" decoding="async" src="El Sombreron.webp" alt="El Sombrerón, Black IPA" class="m-card-img">
+          </div>
+          <div class="m-body">
+            <span class="m-line">Temporada</span>
+            <h3 class="m-name">El Sombrerón</h3>
+            <p class="m-ing">Black IPA</p>
+            <p class="m-myth">Inspirada en la leyenda del Sombrerón, el enigmático guardián de los bosques andinos que recorre la noche con su gran sombrero y dos perros negros.</p>
+            <p class="m-price"><b>$12.000</b> <span>330 ml</span></p>
+          </div>
+        </article>
+        <article class="m-card m-card-wide reveal" onclick="openManifestacion('cura')">
+          <div class="m-media">
+            <img loading="lazy" decoding="async" src="Cura Sin Cabeza.webp" alt="El Cura sin Cabeza, Stout con nitrógeno" class="m-card-img">
+          </div>
+          <div class="m-body">
+            <span class="m-line">Temporada</span>
+            <h3 class="m-name">El Cura sin Cabeza</h3>
+            <p class="m-ing">Stout con nitrógeno</p>
+            <p class="m-myth">Inspirada en la leyenda del Cura sin Cabeza, esta Manifestación revive las sombras que recorren las calles coloniales y los ecos de una culpa sin redención.</p>
+            <p class="m-price"><b>$12.000</b> <span>330 ml</span></p>
+          </div>
+        </article>
       </div>
-    </div>
+
+      <div class="reveal" style="margin-top:4.5rem;border-top:1px solid rgba(201,162,39,.18);padding-top:2.5rem">
+        <p class="section-tag" style="display:block;margin-bottom:1.1rem">Línea y Temporada</p>
+        <p style="max-width:620px;color:rgba(255,255,255,.42);font-size:1.05rem;line-height:1.8">El portafolio de Brebatos se organiza en tres grupos: la cerveza de la casa, una línea de cuatro cervezas y una selección de temporada y disponibilidad.</p>
+        <div class="lt-grid">
+          <div>
+            <p class="lt-h">La Casa</p>
+            <p class="lt-b">Brebatos IPA</p>
+          </div>
+          <div>
+            <p class="lt-h">La Línea</p>
+            <p class="lt-b">Sie · Sué · El Duende · El Hojarasquín</p>
+          </div>
+          <div>
+            <p class="lt-h">Temporada y disponibilidad</p>
+            <p class="lt-b">Las demás Manifestaciones van y vienen con la época del año. Su disponibilidad varía según la necesidad, o se elaboran por pedido especial. Por ejemplo, El Cura sin Cabeza acompaña la Semana Santa y el final de octubre y noviembre.</p>
+          </div>
+        </div>
+        <p style="margin-top:1.8rem;font-size:.9rem;color:rgba(255,255,255,.3);line-height:1.7">Lata, botella y barril disponibles en toda la oferta, según la Manifestación. Los precios corresponden a la presentación de 330 ml.</p>
+      </div>
   </section>
 
   <!-- ORIGEN -->
@@ -1128,7 +1269,7 @@ en aquello que permanece cuando todo lo demás cambia.</p>
         </div>
         <div>
           <p style="font-family:Cinzel,serif;font-size:.55rem;letter-spacing:.38em;text-transform:uppercase;color:rgba(255,255,255,.28);margin-bottom:.8rem">WhatsApp</p>
-          <a href="https://wa.me/573052288969" target="_blank" style="font-size:1rem;font-weight:300;color:rgba(231,229,228,.75);text-decoration:none;transition:color .5s" onmouseover="this.style.color='rgba(201,162,39,.9)'" onmouseout="this.style.color='rgba(231,229,228,.75)'">+57 305 228 8969</a>
+          <a href="https://wa.me/573052587559" target="_blank" style="font-size:1rem;font-weight:300;color:rgba(231,229,228,.75);text-decoration:none;transition:color .5s" onmouseover="this.style.color='rgba(201,162,39,.9)'" onmouseout="this.style.color='rgba(231,229,228,.75)'">+57 305 258 7559</a>
         </div>
       </div>
       <div style="display:flex;justify-content:center;gap:3rem" class="reveal rd3">
@@ -1159,221 +1300,376 @@ en aquello que permanece cuando todo lo demás cambia.</p>
 let mensajeActual = '';
 
 const manifestaciones = {
-            'cafe': {
-                title: 'Manifestación de Café',
-                subtitle: 'Memoria del fuego',
-                hero: 'vaso de cerveza de cafe.webp',
-                description: `
-                    <p>El café porta la memoria del fuego y la tierra. Su presencia transforma la materia sin imponerse: se integra, se funde, se convierte en algo que no era antes.</p>
-                    <p>Esta manifestación nace del encuentro entre una Pale Ale de carácter equilibrado y el grano de altura cultivado en las montañas de Boyacá. El tostado medio desarrolla notas de chocolate amargo y caramelo quemado sin amargar el final.</p>
-                    <p>El cuerpo es sedoso, casi oleoso, con una espuma cremosa que retiene los aromas tostados. El final es persistente pero limpio, invitando a otro sorbo.</p>
+        ipa: {
+            title: 'Brebatos IPA',
+            subtitle: 'India Pale Ale',
+            line: 'La Casa',
+            price: '$11.500',
+            hero: '',
+            final: '',
+            description: `
+                    <p>Antes de convertirse en una nueva Manifestación, cada receta comienza como una exploración. En el Laboratorio Brebatos nacen las ideas, los ingredientes y las combinaciones que, con el tiempo, podrán convertirse en nuevas historias para el territorio.</p>
+                    <p>La primera Manifestación Operativa: Nº 001. La cerveza de la casa.</p>
                 `,
-                ficha: {
-                    'Estilo': 'Coffee Pale Ale',
-                    'Adición': 'Café de altura tostado medio',
-                    'Color': 'Ámbar oscuro con reflejos rubí',
-                    'Cuerpo': 'Medio-alto, sedoso',
-                    'Amargor': 'Medio (30 IBU)',
-                    'Alcohol': '4.8% ABV',
-                    'Temperatura de servicio': '2-4°C',
-                    'Maridaje': 'Carnes rojas a la parrilla, chocolates semiamargos, postres de caramelo'
-                },
-                final: 'vaso de cerveza de cafe.webp',
-                etiqueta: 'etiqueta_manifestacion_Café.webp',
-                mensaje: 'Deseo iniciar el ritual de custodia de la Manifestación de Café'
+            ficha: {
+                    'Estilo': 'India Pale Ale (IPA)',
+                    'Alcohol': '5.0% Alc./Vol.',
+                    'Aroma': 'Cítrico, floral, resinoso',
+                    'Sabor': 'Lupulado, frutal, balanceado',
+                    'Color': 'Dorado brillante',
+                    'Presentaciones': 'Botella 330 ml · Lata 330 ml · Barril 20 L',
+                    'Registro INVIMA': '2026L-0014907',
+                    'Precio': '$11.500 · botella 330 ml'
             },
-            'chamba': {
-                title: 'Manifestación de frutos amarillos',
-                subtitle: 'Memoria Solar',
-                hero: 'vaso de cerveza de Chamba.webp',
-                description: `
-                    <p>La chamba guarda el secreto de lo que solo se da una vez al año. Llega silvestre, amarilla, efímera — fruta de bosque húmedo que no espera, que se entrega y se pierde si no se recoge a tiempo.</p>
-                    <p>Esta manifestación nace del encuentro entre una Pale Ale de carácter equilibrado y la pulpa silvestre recolectada en los bosques de Boyacá. El agridulce cítrico de la chamba — esa guayaba más ácida, más perfumada, más viva — se integra sin imponerse: se funde, se convierte en algo que no era antes.</p>
-                    <p>El cuerpo es sedoso, casi aterciopelado, con una espuma cremosa que retiene los aromas cítricos y florales. Las notas de limón maduro y miel silvestre dan paso a un final persistente pero limpio, invitando a otro sorbo.</p>
+            mensaje: 'Deseo conversar sobre la Manifestación Brebatos IPA'
+        },
+        sie: {
+            title: 'Sie',
+            subtitle: 'Irish Red Ale con quinua y flor de Jamaica',
+            line: 'La Línea',
+            price: '$10.000',
+            hero: 'sie.webp',
+            final: 'vaso de cerveza Flor de Jamaica.webp',
+            description: `
+                    <p>En la tradición muisca, Sie representa el agua que da vida al territorio y acompaña el devenir de sus habitantes.</p>
+                    <p>Esta Manifestación rinde homenaje a ese elemento esencial, donde cada corriente conserva la memoria de la montaña y el origen de sus historias.</p>
                 `,
-                ficha: {
-                    'Estilo': 'Chamba Pale Ale',
-                    'Adición': 'Chamba',
-                    'Color': 'Dorado pálido con espuma blanca',
-                    'Cuerpo': 'Ligero, refrescante',
-                    'Amargor': 'Bajo-medio (25 IBU)',
-                    'Alcohol': '4.6% ABV',
-                    'Temperatura de servicio': '2-4°C',
-                    'Maridaje': 'Quesos frescos, ensaladas, pescados, momentos de sed'
-                },
-                final: 'vaso de cerveza de Chamba.webp',
-                etiqueta: 'etiqueta_manifestacion_Frutos Amarillos.webp',
-                mensaje: 'Deseo iniciar el ritual de custodia de la Manifestación de Chamba'
+            ficha: {
+                    'Estilo': 'Irish Red Ale con quinua y flor de Jamaica',
+                    'Alcohol': '4.11% Alc./Vol.',
+                    'Aroma': 'Notas florales delicadas, ligero caramelo y un fondo herbal muy limpio.',
+                    'Sabor': 'Maltas suaves con un delicado carácter tostado, equilibradas por la frescura y el sutil aporte frutal de la flor de Jamaica.',
+                    'Cuerpo': 'Medio-ligero, refrescante y de excelente tomabilidad.',
+                    'Color': 'Rojo cobrizo con destellos rubí y espuma de tono marfil.',
+                    'Maridajes': 'Trucha, salmón, cerdo glaseado, pollo a las brasas, quesos semimaduros, embutidos artesanales, ensaladas con frutos secos, postres de frutos rojos.',
+                    'Presentaciones': 'Botella 330 ml · Lata 330 ml · Barril 20 L',
+                    'Registro INVIMA': '2022L-0011552',
+                    'Precio': '$10.000 · botella 330 ml'
             },
-            'hierba': {
-                title: 'Manifestación de Hierbabuena',
-                subtitle: 'Memoria fresca',
-                hero: 'vaso de cerveza hierbabuena.webp',
-                description: `
-                    <p>La hierbabuena del páramo es diferente. Crece lenta, concentra sus aceites, desarrolla una mentolación que no encuentras en las variedades comerciales.</p>
-                    <p>Esta manifestación captura ese frescor extremo. El verde herbal brillante se traduce en una efervescencia vivaz, casi eléctrica. Es como beber el aire de la montaña a 3,000 metros.</p>
-                    <p>La Pale Ale base se vuelve transparente, vehículo puro de la hierba. No es cerveza con menta: es la sensación del páramo convertida en líquido.</p>
+            mensaje: 'Deseo conversar sobre la Manifestación Sie'
+        },
+        sue: {
+            title: 'Sué',
+            subtitle: 'Rubia Tipo Ale con frutos amarillos',
+            line: 'La Línea',
+            price: '$10.500',
+            hero: 'Sue.webp',
+            final: 'vaso de cerveza de Chamba.webp',
+            description: `
+                    <p>Una cerveza artesanal Rubia Tipo Ale inspirada en la luz que anuncia el inicio de cada jornada. Elaborada con frutos amarillos que aportan frescura, aroma y un carácter frutal equilibrado.</p>
+                    <p>La primera luz que despierta el territorio.</p>
                 `,
-                ficha: {
-                    'Estilo': 'Herbal Pale Ale',
-                    'Adición': 'Hierbabuena ',
-                    'Color': 'Ámbar claro con destellos verdosos',
-                    'Cuerpo': 'Ligero, efervescente',
-                    'Amargor': 'Bajo (20 IBU)',
-                    'Alcohol': '4.6% ABV',
-                    'Temperatura de servicio': '2- 4°C',
-                    'Maridaje': 'Ceviches, ensaladas de hojas verdes, días calurosos, sobremesa'
-                },
-                final: 'vaso de cerveza hierbabuena.webp',
-                etiqueta: './/etiqueta_manifestacion_Hierbabuena.png',
-                mensaje: 'Deseo iniciar el ritual de custodia de la Manifestación de Hierbabuena'
+            ficha: {
+                    'Estilo': 'Rubia Tipo Ale con frutos amarillos',
+                    'Alcohol': '4.6% Alc./Vol.',
+                    'Aroma': 'Notas frutales de mango, piña y maracuyá, con un fondo floral y cítrico muy fresco.',
+                    'Sabor': 'Maltas suaves que realzan el carácter frutal de los frutos amarillos, con equilibrio entre dulzor natural y un final ligeramente ácido.',
+                    'Cuerpo': 'Ligero a medio, refrescante y de excelente tomabilidad.',
+                    'Color': 'Dorado brillante con reflejos pajizos y espuma blanca persistente.',
+                    'Maridajes': 'Pescados blancos, ceviches, pollo al curry, cerdo a la parrilla, ensaladas tropicales, quesos frescos, cocina asiática, postres de frutas.',
+                    'Presentaciones': 'Botella 330 ml · Lata 330 ml · Barril 20 L',
+                    'Registro INVIMA': '2017L-0008685',
+                    'Precio': '$10.500 · botella 330 ml'
             },
-            'citricos': {
-                title: 'Manifestación de Cidrón, Limoncillo, Manzanilla y Toronjil',
-                subtitle: 'Memoria verde',
-                hero: 'vaso de cerveza gruit.webp',
-                description: `
-                    <p>Antes del lúpulo estuvieron las hierbas. Los primeros gruit reunían mezclas de plantas aromáticas que los cerveceros ancestrales incorporaban a sus bebidas para aportar aroma, carácter y personalidad. No existía una fórmula única: cada territorio, cada comunidad y cada maestro guardaba su propia combinación.
-
-Esta manifestación recupera ese espíritu ancestral a través del Cidrón, el Limoncillo, la Manzanilla y el Toronjil. Sus notas herbales, cítricas y florales se encuentran sobre una Pale Ale ligera y dorada, creando una expresión fresca, aromática y profundamente singular.
-
-No es una Pale Ale con hierbas añadidas. Es una reinterpretación del gruit: una cerveza que vuelve a poner las plantas en el centro de la experiencia y transforma antiguos saberes botánicos en una expresión contemporánea de la tradición cervecera de Boyacá.</p>
+            mensaje: 'Deseo conversar sobre la Manifestación Sué'
+        },
+        duende: {
+            title: 'El Duende',
+            subtitle: 'Pale Ale con jengibre, cúrcuma y cáscara de naranja',
+            line: 'La Línea',
+            price: '$10.500',
+            hero: 'duende.webp',
+            final: 'vaso de cerveza de JEngibre.webp',
+            description: `
+                    <p>Entre los senderos donde el bosque conserva su memoria, la tradición oral habla de un guardián que protege los secretos de la naturaleza.</p>
+                    <p>Esta Manifestación rinde homenaje a esos relatos que sobreviven gracias a quienes aún los cuentan.</p>
+                    <p>Los aromas del bosque en una Pale Ale.</p>
                 `,
-                ficha: {
-                    'Estilo': 'Herbal Pale Ale',
-                    'Adición': 'Cidrón, Limoncillo, Manzanilla y Toronjil',
-                    'Color': 'Ámbar claro ',
-                    'Cuerpo': 'Ligero, efervescente, refrescante',
-                    'Amargor': 'Bajo (20 IBU)',
-                    'Alcohol': '8% ABV',
-                    'Temperatura de servicio': '2- 4°C',
-                    'Maridaje': 'Ceviches, ensaladas de hojas verdes, días calurosos, sobremesa'
-                },
-                final: 'vaso de cerveza gruit.webp',
-                etiqueta: 'etiqueta_manifestacion_Cidrón, Limoncillo, Manzanilla y Toronjil.webp',
-                mensaje: 'Deseo iniciar el ritual de custodia de la Manifestación de Cidrón, Limoncillo, Manzanilla y Toronjil'
+            ficha: {
+                    'Estilo': 'Pale Ale con jengibre, cúrcuma y cáscara de naranja',
+                    'Alcohol': '5.0% Alc./Vol.',
+                    'Aroma': 'Especiado, cítrico, herbal.',
+                    'Sabor': 'Notas de jengibre y cúrcuma que se equilibran con el toque cítrico de la cáscara de naranja.',
+                    'Final': 'Seco, refrescante, persistente.',
+                    'Color': 'Ámbar dorado',
+                    'Ingredientes': 'Jengibre, cúrcuma, cáscara de naranja',
+                    'Maridajes': 'Pollo a la parrilla, pescados blancos, cocina asiática, comida tailandesa, quesos semicurados, platos con curry suave.',
+                    'Presentaciones': 'Botella 330 ml · Lata 330 ml · Barril 20 L',
+                    'Registro INVIMA': '2026L-0014926',
+                    'Precio': '$10.500 · botella 330 ml'
             },
-            'silvestre': {
-                title: 'Manifestación de Fresa, Mora y Cereza',
-                subtitle: 'Memoria Silvestre',
-                hero: 'vaso de cerveza frutos rojos.webp',
-                description: `
-                    <p>Los frutos rojos de la montaña no son iguales. La mora, la cereza y la fresa maduran lentamente, concentran sus aromas y guardan en su acidez la intensidad de la tierra donde crecen.
-
-Esta manifestación captura ese carácter profundo y vibrante. El rojo vivo se transforma en una experiencia fresca, frutal y luminosa. Primero aparece la fruta madura; después, una acidez delicada despierta el paladar y la efervescencia extiende sus aromas como una brisa entre los cultivos.
-
-La Pale Ale se convierte en un lienzo transparente para la fruta. Su amargor limpia, su cuerpo sostiene y sus notas maltosas dejan que mora, cereza y fresa encuentren su propio equilibrio.
-
-No es una cerveza con frutos rojos.
-
-Es la memoria de la cosecha convertida en líquido.</p>
+            mensaje: 'Deseo conversar sobre la Manifestación El Duende'
+        },
+        hojarasquin: {
+            title: 'El Hojarasquín',
+            subtitle: 'Pale Ale con hierbabuena',
+            line: 'La Línea',
+            price: '$10.000',
+            hero: 'Hojarasquin.webp',
+            final: 'vaso de cerveza hierbabuena.webp',
+            description: `
+                    <p>El guardián del bosque. Inspirada en la leyenda del Hojarasquín del Monte, esta cerveza rinde homenaje al espíritu que protege los caminos, las montañas y las quebradas.</p>
+                    <p>Bebe el bosque. Abraza la vida silvestre.</p>
                 `,
-                ficha: {
-                    'Estilo': 'Berry Pale Ale',
-                    'Adición': 'Fresa, Mora y Cereza frescas',
-                    'Color': 'Ámbar claro con destellos Rosados',
-                    'Cuerpo': 'Ligero, jugoso y efervescente',
-                    'Amargor': 'Bajo (20 IBU)',
-                    'Alcohol': '4.18% ABV',
-                    'Temperatura de servicio': '2- 4°C',
-                    'Maridaje': 'Cerdo a la parrilla, Hamburguesa gourmet con queso brie, Salmón a la parrilla, queso madurado tipo Paipa'
-                },
-                final: 'vaso de cerveza frutos rojos.webp',
-                etiqueta: 'etiqueta_manifestacion_Fresa, Mora y Cereza.webp',
-                mensaje: 'Deseo iniciar el ritual de custodia de la Manifestación de Fresa, Mora y Cereza'
+            ficha: {
+                    'Estilo': 'Pale Ale con hierbabuena',
+                    'Alcohol': '5.5% Alc./Vol.',
+                    'Amargor': '~28 IBU',
+                    'Aroma': 'Hierbabuena fresca, notas herbales y de follaje.',
+                    'Sabor': 'Limpio y refrescante, con un final herbal suave.',
+                    'Cuerpo': 'Ligero a medio, fácil de beber.',
+                    'Color': 'Dorado con un leve matiz verdoso, por la hierbabuena.',
+                    'Ingredientes': 'Malta pale, lúpulo, levadura, hierbabuena',
+                    'Maridajes': 'Ceviches, ensaladas frescas, pollo a la parrilla, quesos frescos, trucha, platos con hierbas.',
+                    'Presentaciones': 'Botella 330 ml · Lata 330 ml · Barril 20 L',
+                    'Registro INVIMA': '2026L-0015227',
+                    'Precio': '$10.000 · botella 330 ml'
             },
-            'jamaica': {
-                title: 'Manifestación de Flor de Jamaica',
-                subtitle: 'Memoria Carmesí',
-                hero: 'vaso de cerveza Flor de Jamaica.webp',
-                description: `
-                    <p>La flor de Jamaica no es nativa del altiplano, pero se ha vuelto parte de su memoria. Llegó de lejos, se adaptó, encontró su lugar en el territorio.</p>
-                    <p>Esta manifestación transforma la Irish Red base en algo que no se ha visto antes. El rojo intenso del hibisco se funde con el ámbar cobrizo de la cebada tostada, creando un color que evoca el atardecer sobre el lago de Tota.</p>
-                    <p>La acidez natural de la flor equilibra la dulzura maltosa. Es cerveza y es flor de Jamaica, pero no es ninguna de las dos: es el encuentro.</p>
+            mensaje: 'Deseo conversar sobre la Manifestación El Hojarasquín'
+        },
+        bachue: {
+            title: 'Bachué',
+            subtitle: 'Pale Ale con frutos rojos',
+            line: 'Temporada',
+            price: '$10.500',
+            hero: 'Bachue.webp',
+            final: 'vaso de cerveza frutos rojos.webp',
+            description: `
+                    <p>Cuenta la tradición muisca que, cuando el mundo aún buscaba su equilibrio, Bachué emergió de las aguas de la Laguna de Iguaque llevando consigo el origen de un pueblo.</p>
+                    <p>Esta Manifestación rinde homenaje a ese relato ancestral e invita a descubrir una historia que continúa viva en la memoria de Boyacá.</p>
+                    <p>La Madre de la Humanidad.</p>
                 `,
-                ficha: {
-                    'Estilo': 'Jamaica Irish Red Ale',
-                    'Adición': 'Flor de Jamaica (hibisco)',
-                    'Color': 'Rojo rubí intenso con espuma rosada',
-                    'Cuerpo': 'Medio, aterciopelado',
-                    'Amargor': 'Bajo (22 IBU)',
-                    'Alcohol': '4.11% ABV',
-                    'Temperatura de servicio': '2 - 4°C',
-                    'Maridaje': 'Carnes de cerdo, comida picante, quesos curados, conversaciones largas'
-                },
-                final: 'vaso de cerveza Flor de Jamaica.webp',
-                etiqueta: 'etiqueta_manifestacion_Flor de Jamaica.webp',
-                mensaje: 'Deseo iniciar el ritual de custodia de la Manifestación de Flor de Jamaica'
+            ficha: {
+                    'Estilo': 'Pale Ale con adición de frutos rojos',
+                    'Alcohol': '4.18% Alc./Vol.',
+                    'Amargor': '22 IBU',
+                    'Aroma': 'Frutos rojos frescos, notas cítricas y florales.',
+                    'Sabor': 'Equilibrada, frutos rojos, malta suave y ligero dulzor.',
+                    'Cuerpo': 'Ligero a medio, refrescante con final limpio.',
+                    'Color': 'Rojo rubí brillante con espuma blanca y persistente.',
+                    'Maridajes': 'Ensaladas con queso de cabra y frutos rojos, carnes blancas a la parrilla, salmón y mariscos, postres de frutos rojos y chocolate blanco.',
+                    'Presentaciones': 'Botella 330 ml · Lata 330 ml · Barril 20 L',
+                    'Precio': '$10.500 · botella 330 ml'
             },
-            'jengibre': {
-                title: 'Jengibre, Cúrcuma y Naranja',
-                subtitle: 'Memoria dorada',
-                hero: 'vaso de cerveza de JEngibre.webp',
-                description: `
-                    <p>El dorado no es solo color: es calor, es especia, es la sensación de que algo se abre paso dentro de ti.</p>
-                    <p>Esta manifestación combina tres memorias distintas. El jengibre aporta el fuego inicial, la picancia que despierta. La cúrcuma entrega el color oro viejo y una tierra sutil. La cáscara de naranja equilibra con cítrico fresco.</p>
-                    <p>La Pale Ale base se vuelve rito y celebración al mismo tiempo. Es la manifestación más compleja, la que más tiempo pide ser comprendida.</p>
+            mensaje: 'Deseo conversar sobre la Manifestación Bachué'
+        },
+        chiminigagua: {
+            title: 'Chiminigagua',
+            subtitle: 'Pale Ale con café',
+            line: 'Temporada',
+            price: '$10.500',
+            hero: 'Chiminigagua Cafe.webp',
+            final: 'vaso de cerveza de cafe.webp',
+            description: `
+                    <p>La tradición muisca cuenta que, antes de la existencia del Sol y la Luna, Chiminigagua iluminó el universo liberando las primeras aves portadoras de luz.</p>
+                    <p>Esta Manifestación interpreta ese instante primordial, donde todo comenzó a revelarse entre la oscuridad y el resplandor.</p>
+                    <p>La primera luz.</p>
                 `,
-                ficha: {
-                    'Estilo': 'Spiced Pale Ale',
-                    'Adición': 'Jengibre fresco, cúrcuma, cáscara de naranja',
-                    'Color': 'Dorado intenso con reflejos anaranjados',
-                    'Cuerpo': 'Medio, especiado',
-                    'Amargor': 'Medio (28 IBU)',
-                    'Alcohol': '4.6% ABV',
-                    'Temperatura de servicio': '2-4°C',
-                    'Maridaje': 'Comida asiática, curry, carnes blancas, noches frías'
-                },
-                final: 'vaso de cerveza de JEngibre.webp',
-                etiqueta: 'etiqueta_manifestacion_Jengibre, Cúrcuma y Naranja.webp',
-                mensaje: 'Deseo iniciar el ritual de custodia de la Manifestación de Jengibre, Cúrcuma y Naranja'
+            ficha: {
+                    'Estilo': 'Pale Ale con adición de café tipo exportación',
+                    'Alcohol': '5.0% Alc./Vol.',
+                    'Amargor': '25 IBU',
+                    'Aroma': 'Notas intensas a café tostado, caramelo y un sutil toque floral.',
+                    'Sabor': 'Equilibrada, con presencia de café, malta caramelo y ligero dulzor.',
+                    'Cuerpo': 'Medio, redondo y cremoso con carbonatación suave.',
+                    'Color': 'Ámbar profundo con destellos dorados y espuma beige persistente.',
+                    'Ingredientes': 'Maltas Pale Ale, café de origen 100% colombiano, caramelo natural, lúpulos seleccionados, levadura Ale',
+                    'Maridajes': 'Carnes a la parrilla, platos especiados y ahumados, quesos madurados, postres de chocolate y café, hamburguesas artesanales.',
+                    'Presentaciones': 'Botella 330 ml · Lata 330 ml · Barril 20 L',
+                    'Precio': '$10.500 · botella 330 ml'
             },
-            'cacao': {
-                title: 'Manifestación de Cacao y Clavo',
-                subtitle: 'Memoria ancestral',
-                hero: 'vaso de cerveza cacao.webp',
-                description: `
-                    <p>El cacao de Colombia no es dulce por naturaleza: es amargo, profundo, requiere ser domesticado.</p>
-                    <p>Esta manifestación honra esa complejidad. El cacao nativo se une a la Pale Ale en un matrimonio que evoca el chocolate caliente de los pueblos, pero frío, burbujeante, alcohólico. El clavo de olor aparece al final, como un recuerdo de las fiestas de diciembre.</p>
-                    <p>No es cerveza de postre: es cerveza de contemplación. Cada sorbo revela una capa diferente.</p>
+            mensaje: 'Deseo conversar sobre la Manifestación Chiminigagua'
+        },
+        bochica: {
+            title: 'Bochica',
+            subtitle: 'Belgian Tripel',
+            line: 'Temporada',
+            price: '$10.500',
+            hero: 'Bochica.webp',
+            final: '',
+            description: `
+                    <p>Inspirada en el mito de Bochica, el gran maestro y civilizador de los Muiscas: la sabiduría ancestral que guió a los primeros pueblos del altiplano.</p>
+                    <p>La manifestación del amanecer.</p>
                 `,
-                ficha: {
-                    'Estilo': 'Chocolate Spiced Pale Ale',
-                    'Adición': 'Cacao nativo, clavo de olor',
-                    'Color': 'Ámbar oscuro con espuma beige',
-                    'Cuerpo': 'Medio-alto, sedoso',
-                    'Amargor': 'Medio (26 IBU)',
-                    'Alcohol': '6.0% ABV',
-                    'Temperatura de servicio': '2-4°C',
-                    'Maridaje': 'Postres de chocolate, frutos secos, cigars, silencio'
-                },
-                final: 'vaso de cerveza cacao.webp',
-                etiqueta: './/etiqueta_manifestacion_Cacao y Clavo.png',
-                mensaje: 'Deseo iniciar el ritual de custodia de la Manifestación de Cacao y Clavo'
+            ficha: {
+                    'Estilo': 'Belgian Tripel',
+                    'Alcohol': '8.0% Alc./Vol.',
+                    'Amargor': '~28 IBU',
+                    'Aroma': 'Frutas como pera y cítricos, flores y especias suaves.',
+                    'Sabor': 'Malta limpia y seca, con especias y un final que calienta.',
+                    'Cuerpo': 'Medio, muy carbonatada y elegante.',
+                    'Color': 'Dorado intenso, ligeramente turbio.',
+                    'Ingredientes': 'Malta pilsner, azúcar candi, lúpulo, levadura belga',
+                    'Maridajes': 'Pescados al horno, mariscos, pollo en salsa cremosa, quesos suaves, cocina asiática, postres de frutas.',
+                    'Presentaciones': 'Botella 330 ml · Lata 330 ml · Barril 20 L',
+                    'Registro INVIMA': '2026L-0014985',
+                    'Precio': '$10.500 · botella 330 ml'
             },
-            'stout': {
-                title: 'Manifestación Stout',
-                subtitle: 'Memoria nocturna',
-                hero: 'vaso de cerveza stout.webp',
-                description: `
-                    <p>Es la más antigua de las manifestaciones. Antes de que existieran las categorías, antes de los estilos, estaba la cerveza negra.</p>
-                    <p>Esta manifestación no necesita adjuntos. La malta tostada habla sola: café espresso recién hecho, chocolate amargo 85%, humo de leña húmeda, cuero. El cuerpo es pleno, casi se puede masticar.</p>
-                    <p>Es la manifestación que más tiempo pide en elaboración y la que más paciencia exige al bebedor. No se apura. No se comparte con desconocidos.</p>
+            mensaje: 'Deseo conversar sobre la Manifestación Bochica'
+        },
+        chibchacum: {
+            title: 'Chibchacum',
+            subtitle: 'Baltic Porter',
+            line: 'Temporada',
+            price: '$11.500',
+            hero: 'Chibchacum.webp',
+            final: '',
+            description: `
+                    <p>Inspirada en el mito de Chibchacum, la fuerza ancestral que habita las montañas, las lluvias y los ríos sagrados de los Muiscas.</p>
+                    <p>El peso de la tormenta.</p>
                 `,
-                ficha: {
-                    'Estilo': 'Dry Irish Stout',
-                    'Adición': 'Ninguna (pureza maltada)',
-                    'Color': 'Negro opaco con espuma color crema',
-                    'Cuerpo': 'Alto, cremoso',
-                    'Amargor': 'Medio-alto (35 IBU)',
-                    'Alcohol': '6.5% ABV',
-                    'Temperatura de servicio': '2-4°C',
-                    'Maridaje': 'Ostras, estofados, chocolate negro, soledad elegante'
-                },
-                final: 'vaso de cerveza stout.webp',
-                etiqueta: './/etiqueta_manifestacion_Stout.png',
-                mensaje: 'Deseo iniciar el ritual de custodia de la Manifestación Stout'
-            }
+            ficha: {
+                    'Estilo': 'Baltic Porter',
+                    'Alcohol': '8.0% Alc./Vol.',
+                    'Amargor': '~30 IBU',
+                    'Aroma': 'Café, cacao y fruta oscura, con un fondo de piedra húmeda.',
+                    'Sabor': 'Profundo y suave, con caramelo oscuro, regaliz y final largo.',
+                    'Cuerpo': 'Alto y sedoso.',
+                    'Color': 'Negro con reflejos caoba.',
+                    'Ingredientes': 'Malta base, malta oscura, lúpulo, levadura',
+                    'Maridajes': 'Carnes ahumadas, guisos, cerdo, quesos azules, chocolate, postres de café.',
+                    'Presentaciones': 'Botella 330 ml · Lata 330 ml · Barril 20 L',
+                    'Registro INVIMA': '2026L-0015073',
+                    'Precio': '$11.500 · botella 330 ml'
+            },
+            mensaje: 'Deseo conversar sobre la Manifestación Chibchacum'
+        },
+        nemcatacoa: {
+            title: 'Nemcatacoa',
+            subtitle: 'Belgian Dubbel',
+            line: 'Temporada',
+            price: '$11.500',
+            hero: 'Nemcatacoa.webp',
+            final: '',
+            description: `
+                    <p>Inspirada en el mito de Nemcatacoa, la presencia sagrada ligada al arte, la música y la embriaguez ritual de la tradición Muisca.</p>
+                    <p>El fuego de la celebración.</p>
+                `,
+            ficha: {
+                    'Estilo': 'Belgian Dubbel',
+                    'Alcohol': '7.0% Alc./Vol.',
+                    'Amargor': '~22 IBU',
+                    'Aroma': 'Fruta oscura, caramelo y especias, con un fondo de humo suave.',
+                    'Sabor': 'Malta tostada, pasas y especias, con final redondo.',
+                    'Cuerpo': 'Medio a alto y envolvente.',
+                    'Color': 'Ámbar oscuro con reflejos cobrizos.',
+                    'Ingredientes': 'Maltas pilsner y Múnich, azúcar candi, lúpulo, levadura belga',
+                    'Maridajes': 'Carnes asadas, cerdo, quesos maduros, empanadas, chocolate, postres de frutos secos.',
+                    'Presentaciones': 'Botella 330 ml · Lata 330 ml · Barril 20 L',
+                    'Registro INVIMA': '2026L-0015172',
+                    'Precio': '$11.500 · botella 330 ml'
+            },
+            mensaje: 'Deseo conversar sobre la Manifestación Nemcatacoa'
+        },
+        chia: {
+            title: 'Chía',
+            subtitle: 'Pilsner',
+            line: 'Temporada',
+            price: '$10.000',
+            hero: 'Chia.webp',
+            final: '',
+            description: `
+                    <p>Inspirada en el mito de Chía, la diosa de la luna que guía los ciclos del tiempo, la fertilidad de la tierra y las aguas del altiplano.</p>
+                    <p>El reflejo de la luna.</p>
+                `,
+            ficha: {
+                    'Estilo': 'Pilsner',
+                    'Alcohol': '5.0% Alc./Vol.',
+                    'Amargor': '~28 IBU',
+                    'Aroma': 'Cereal fresco y lúpulo floral y herbal suave.',
+                    'Sabor': 'Limpio y crujiente, con amargor delicado y final seco.',
+                    'Cuerpo': 'Ligero.',
+                    'Color': 'Dorado pálido, brillante y cristalino.',
+                    'Ingredientes': 'Malta pilsner, lúpulo floral, levadura lager',
+                    'Maridajes': 'Ceviches, mariscos, pescado frito, pollo, ensaladas, empanadas.',
+                    'Presentaciones': 'Botella 330 ml · Lata 330 ml · Barril 20 L',
+                    'Registro INVIMA': '2026L-0015126',
+                    'Precio': '$10.000 · botella 330 ml'
+            },
+            mensaje: 'Deseo conversar sobre la Manifestación Chía'
+        },
+        bague: {
+            title: 'Bagüe',
+            subtitle: 'Blond Ale',
+            line: 'Temporada',
+            price: '$10.500',
+            hero: 'Bague.webp',
+            final: '',
+            description: `
+                    <p>Inspirada en Bagüe, la gran madre primordial de la tradición Muisca, y en el profundo silencio del universo naciente.</p>
+                    <p>El silencio de la creación.</p>
+                `,
+            ficha: {
+                    'Estilo': 'Blond Ale',
+                    'Alcohol': '5.0% Alc./Vol.',
+                    'Amargor': '~20 IBU',
+                    'Aroma': 'Malta dulce de pan y miel, con notas florales suaves.',
+                    'Sabor': 'Equilibrado y suave, con final ligeramente dulce.',
+                    'Cuerpo': 'Ligero a medio.',
+                    'Color': 'Dorado intenso y brillante.',
+                    'Ingredientes': 'Malta pale, lúpulo, levadura',
+                    'Maridajes': 'Pollo a la parrilla, pescados blancos, ensaladas, quesos frescos, arepas, cocina suave.',
+                    'Presentaciones': 'Botella 330 ml · Lata 330 ml · Barril 20 L',
+                    'Registro INVIMA': '2026L-0015342',
+                    'Precio': '$10.500 · botella 330 ml'
+            },
+            mensaje: 'Deseo conversar sobre la Manifestación Bagüe'
+        },
+        sombreron: {
+            title: 'El Sombrerón',
+            subtitle: 'Black IPA',
+            line: 'Temporada',
+            price: '$12.000',
+            hero: 'El Sombreron.webp',
+            final: '',
+            description: `
+                    <p>Inspirada en la leyenda del Sombrerón, el enigmático guardián de los bosques andinos que recorre la noche con su gran sombrero y dos perros negros.</p>
+                    <p>El eco de lo prohibido.</p>
+                `,
+            ficha: {
+                    'Estilo': 'Black IPA',
+                    'Alcohol': '6.5% Alc./Vol.',
+                    'Amargor': '~55 IBU',
+                    'Aroma': 'Malta tostada y café, con lúpulo resinoso y cítrico.',
+                    'Sabor': 'Amargor firme, cacao amargo y final seco.',
+                    'Cuerpo': 'Medio y cremoso.',
+                    'Color': 'Negro con espuma color cacao.',
+                    'Ingredientes': 'Malta base, malta tostada, lúpulo cítrico, levadura',
+                    'Maridajes': 'Carnes a la parrilla, hamburguesas, barbacoa, quesos azules, chocolate amargo, comida ahumada.',
+                    'Presentaciones': 'Botella 330 ml · Lata 330 ml · Barril 20 L',
+                    'Registro INVIMA': '2026L-0015253',
+                    'Precio': '$12.000 · botella 330 ml'
+            },
+            mensaje: 'Deseo conversar sobre la Manifestación El Sombrerón'
+        },
+        cura: {
+            title: 'El Cura sin Cabeza',
+            subtitle: 'Stout con nitrógeno',
+            line: 'Temporada',
+            price: '$12.000',
+            hero: 'Cura Sin Cabeza.webp',
+            final: 'vaso de cerveza stout.webp',
+            description: `
+                    <p>Inspirada en la leyenda del Cura sin Cabeza, esta cerveza revive las sombras que recorren las calles coloniales y los ecos de una culpa sin redención.</p>
+                    <p>La penitencia eterna.</p>
+                    <p>Servida con nitrógeno. Acompaña la Semana Santa y el final de octubre y noviembre.</p>
+                `,
+            ficha: {
+                    'Estilo': 'Stout (nitro)',
+                    'Alcohol': '7.5% Alc./Vol.',
+                    'Amargor': '~40 IBU',
+                    'Aroma': 'Malta tostada, café y cacao, con un fondo de caramelo oscuro.',
+                    'Sabor': 'Café espresso y chocolate amargo, con final suave y tostado.',
+                    'Cuerpo': 'Cremoso y sedoso, de baja carbonatación por el nitrógeno.',
+                    'Color': 'Negro profundo con espuma densa color crema.',
+                    'Ingredientes': 'Malta base, malta tostada, lúpulo, levadura',
+                    'Maridajes': 'Carnes asadas, cerdo ahumado, quesos curados, chocolate amargo, postres de café, guisos.',
+                    'Presentaciones': 'Botella 330 ml · Lata 330 ml · Barril 20 L',
+                    'Registro INVIMA': '2026L-0015078',
+                    'Precio': '$12.000 · botella 330 ml'
+            },
+            mensaje: 'Deseo conversar sobre la Manifestación El Cura sin Cabeza'
+        }
         };
 
 function enterSite(isAdult) {
@@ -1394,12 +1690,30 @@ function enterSite(isAdult) {
 function openManifestacion(id) {
   var m = manifestaciones[id];
   if (!m) return;
-  document.getElementById('detail-hero-img').src = m.hero;
+  var hero = document.getElementById('detail-hero-img');
+  var heroBox = document.getElementById('detail-hero');
+  if (m.hero) {
+    hero.style.display = 'block';
+    hero.src = m.hero;
+    hero.alt = m.title;
+    heroBox.style.height = '';
+  } else {
+    hero.style.display = 'none';
+    hero.removeAttribute('src');
+    heroBox.style.height = '34vh';
+  }
   document.getElementById('detail-title').textContent = m.title;
-  document.getElementById('detail-subtitle').textContent = m.subtitle;
+  document.getElementById('detail-subtitle').textContent = m.line + ' · ' + m.subtitle;
   document.getElementById('detail-description').innerHTML = m.description;
-  document.getElementById('detail-final-img').src = m.final;
-  document.getElementById('detail-etiqueta-img').src = m.etiqueta;
+  var matBlock = document.getElementById('detail-material-block');
+  var fin = document.getElementById('detail-final-img');
+  if (m.final) {
+    fin.src = m.final;
+    matBlock.style.display = 'block';
+  } else {
+    fin.removeAttribute('src');
+    matBlock.style.display = 'none';
+  }
   var fc = document.getElementById('detail-ficha');
   fc.innerHTML = '';
   for (var k in m.ficha) {
@@ -1415,7 +1729,7 @@ function closeManifestacionDetail() {
   document.body.style.overflow = 'auto';
 }
 function abrirWhatsApp() {
-  if (mensajeActual) window.open('https://wa.me/573052288969?text=' + mensajeActual, '_blank');
+  if (mensajeActual) window.open('https://wa.me/573052587559?text=' + mensajeActual, '_blank');
 }
 function abrirEmail() {
   if (mensajeActual) window.location.href = 'mailto:brebatos@gmail.com?subject=' + encodeURIComponent('Ritual de Custodia') + '&body=' + mensajeActual;
