@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pedido de custodios · Brebatos</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{ --negro:#080604; --tinta:#100d0a; --oro:#c9a227; --oro-suave:#e4d3a8; --crema:#faf7f1; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--negro); color:var(--crema); font-family:"Helvetica Neue",Arial,sans-serif;
+        font-size:16px; line-height:1.5; padding:0 0 3rem; }
+  .banda{ background:var(--tinta); padding:1.4rem 1.1rem; border-bottom:1px solid rgba(201,162,39,.25); }
+  .banda img{ height:2.6rem; display:block; }
+  .banda .k{ margin-top:.7rem; font-size:.7rem; letter-spacing:.24em; color:var(--oro-suave); text-transform:uppercase; }
+  .banda h1{ margin:.2rem 0 0; font-family:Georgia,serif; font-weight:400; font-size:1.5rem; color:var(--oro); letter-spacing:.02em; }
+  .banda .quien{ margin-top:.5rem; font-size:.9rem; color:rgba(250,247,241,.65); }
+  main{ padding:1.2rem 1.1rem 0; max-width:640px; margin:0 auto; }
+  h2{ font-size:.72rem; letter-spacing:.2em; color:rgba(250,247,241,.5); text-transform:uppercase;
+      border-bottom:1px solid rgba(201,162,39,.2); padding-bottom:.5rem; margin:1.6rem 0 .9rem; }
+  label{ display:block; font-size:.72rem; letter-spacing:.14em; color:rgba(250,247,241,.5); margin:.9rem 0 .3rem; text-transform:uppercase; }
+  select,input{ width:100%; padding:.75rem .7rem; font-size:1rem; color:var(--crema); background:#15110d;
+                border:1px solid rgba(201,162,39,.3); border-radius:3px; font-family:inherit; }
+  .fila{ display:flex; gap:.6rem; align-items:flex-end; }
+  .fila > div{ flex:1; }
+  .btn{ display:block; width:100%; padding:.95rem; margin-top:1rem; font-size:1rem; letter-spacing:.08em;
+        background:var(--oro); color:#100d0a; border:0; border-radius:3px; font-weight:700; text-transform:uppercase; }
+  .btn.sec{ background:transparent; color:var(--oro-suave); border:1px solid rgba(201,162,39,.45); font-weight:400; text-transform:none; letter-spacing:.02em; }
+  .btn:disabled{ opacity:.4; }
+  ul.lineas{ list-style:none; padding:0; margin:.6rem 0 0; }
+  ul.lineas li{ display:flex; justify-content:space-between; gap:.8rem; padding:.6rem 0;
+                border-bottom:1px dotted rgba(201,162,39,.22); font-size:.95rem; }
+  ul.lineas li span.q{ color:rgba(250,247,241,.6); white-space:nowrap; }
+  .quitar{ background:none; border:0; color:#d97757; font-size:.85rem; padding:0 0 0 .5rem; }
+  .tot{ display:flex; justify-content:space-between; margin-top:.9rem; font-size:1.15rem; font-weight:700; }
+  .aviso{ font-size:.85rem; color:#d97757; margin-top:.6rem; min-height:1.2rem; }
+  .nota{ font-size:.78rem; color:rgba(250,247,241,.45); margin-top:.9rem; line-height:1.5; }
+  footer{ margin:2rem 1.1rem 0; max-width:640px; font-size:.68rem; color:rgba(250,247,241,.35); line-height:1.6;
+          border-top:1px solid rgba(201,162,39,.15); padding-top:.9rem; }
+</style>
+</head>
+<body>
+<div class="banda">
+  <img src="../Logo_ICONWH_Brebatos.png" alt="Brebatos">
+  <div class="k">Pedido de custodios</div>
+  <h1>Arma tu pedido</h1>
+  <div class="quien" id="quien">Precios de la lista de custodio.</div>
+</div>
+
+<main>
+  <h2>El pedido</h2>
+
+  <label for="ref">Referencia</label>
+  <select id="ref"></select>
+
+  <label for="cant">Cantidad</label>
+  <div class="fila">
+    <div><input id="cant" type="number" min="1" step="1" inputmode="numeric" value="24"></div>
+    <button class="btn" id="agregar" style="width:auto;padding:.75rem 1.1rem;margin:0">Agregar</button>
+  </div>
+
+  <ul class="lineas" id="lineas"></ul>
+  <div class="tot"><span>Total</span><span id="total">$0</span></div>
+  <div class="aviso" id="aviso"></div>
+
+  <label for="nombre">Tu nombre o el del establecimiento</label>
+  <input id="nombre" type="text" autocomplete="organization">
+
+  <label for="ciudad">Ciudad de entrega</label>
+  <input id="ciudad" type="text" autocomplete="address-level2">
+
+  <button class="btn" id="enviar" onclick="enviar()">Enviar el pedido por WhatsApp</button>
+  <button class="btn sec" id="limpiar" onclick="vaciar()">Vaciar el pedido</button>
+
+  <p class="nota" id="nota">
+    Regla del custodio: mínimo una caja de 24 unidades y hasta dos referencias.
+    Las existencias son las del inventario de producto terminado y se actualizan solas.
+  </p>
+</main>
+
+<footer>
+  Brebatos · brebatos@gmail.com · WhatsApp +57 305 258 7559 · Boyacá, Colombia.<br>
+  Prohíbase el expendio de bebidas embriagantes a menores de edad. El exceso de alcohol es perjudicial para la salud.
+  Producto para mayores de 18 años.
+</footer>
+
+<script>
+/* Pedido de custodios: página suelta, sin navegación del sitio.
+   Reglas: caja de 24 unidades mínimo, máximo dos referencias.
+   Existencias: disponibilidad.json (inventario de producto terminado).
+   Precios: lista de custodio; si el link trae ?t=TOKEN se piden al kit los del cliente. */
+
+var CATALOGO = {
+  ipa:{sku:'R04-330',title:'Brebatos IPA',sub:'India Pale Ale'},
+  sie:{sku:'R02-330',title:'Sie',sub:'Irish Red Ale con quinua y flor de Jamaica'},
+  sue:{sku:'R03-330',title:'Sué',sub:'Rubia Tipo Ale con frutos amarillos'},
+  duende:{sku:'R08-330',title:'El Duende',sub:'Pale Ale con jengibre, cúrcuma y cáscara de naranja'},
+  hojarasquin:{sku:'R13-330',title:'El Hojarasquín',sub:'Pale Ale con hierbabuena'},
+  bachue:{sku:'R01-330',title:'Bachué',sub:'Pale Ale con frutos rojos'},
+  chiminigagua:{sku:'R09-330',title:'Chiminigagua',sub:'Pale Ale con café'},
+  bochica:{sku:'R06-330',title:'Bochica',sub:'Belgian Tripel'},
+  chibchacum:{sku:'R07-330',title:'Chibchacum',sub:'Baltic Porter'},
+  nemcatacoa:{sku:'R11-330',title:'Nemcatacoa',sub:'Belgian Dubbel'},
+  chia:{sku:'R12-330',title:'Chía',sub:'Pilsner'},
+  bague:{sku:'R15-330',title:'Bagüe',sub:'Blond Ale'},
+  sombreron:{sku:'R14-330',title:'El Sombrerón',sub:'Black IPA'},
+  cura:{sku:'R10-330',title:'El Cura sin Cabeza',sub:'Stout con nitrógeno'}
+};
+
+/* Lista de custodio del libro de precios del kit. */
+var PRECIO_CUSTODIO = {
+  'R04-330':8000,'R02-330':7000,'R03-330':7500,'R08-330':7500,'R13-330':7000,
+  'R01-330':7500,'R09-330':7500,'R06-330':7500,'R07-330':8000,'R11-330':8000,
+  'R12-330':7000,'R15-330':7500,'R14-330':8500,'R10-330':8500
+};
+
+var MINIMO = 24, MAX_REFS = 2, WHATSAPP = '573052587559';
+var KIT_PRECIOS = 'https://script.google.com/macros/s/AKfycbzAWdkbxAPOkaJ2EMlPJ0Vw4vkWyBhlLjQO-Xv0gvQWGXOeBCyUFEgsDTf8DXrRPI-Jjw/exec';
+var DISPONIBILIDAD = null;
+var RESPALDO = { botellas:{ sie:48, sue:45, ipa:45, duende:48, hojarasquin:48 }, latas:{} };
+var PRECIOS = {};
+var TOKEN = new URLSearchParams(location.search).get('t') || '';
+var lineas = [];
+
+function pesos(n){ return '$' + Number(n||0).toLocaleString('es-CO'); }
+function precio(ref){ var sku = CATALOGO[ref].sku; return PRECIOS[sku] || PRECIO_CUSTODIO[sku] || 0; }
+function tope(ref){
+  var d = DISPONIBILIDAD || RESPALDO;
+  var b = d.botellas ? (d.botellas[ref]||0) : 0;
+  var l = d.latas ? (d.latas[ref]||0) : 0;
+  return { botellas:b, latas:l, total:b+l };
+}
+function refsDisponibles(){
+  return Object.keys(CATALOGO).filter(function(k){ return tope(k).total > 0; });
+}
+function unidadesDe(ref){ var n=0; lineas.forEach(function(l){ if(l.ref===ref) n+=l.cant; }); return n; }
+function refsUsadas(){ var s={}; lineas.forEach(function(l){ s[l.ref]=1; }); return Object.keys(s); }
+function unidadesTotales(){ var n=0; lineas.forEach(function(l){ n+=l.cant; }); return n; }
+
+function pintarSelector(){
+  var sel = document.getElementById('ref');
+  var antes = sel.value;
+  sel.innerHTML = '';
+  refsDisponibles().forEach(function(k){
+    var t = tope(k);
+    var o = document.createElement('option');
+    o.value = k;
+    o.textContent = CATALOGO[k].title + ' · ' + CATALOGO[k].sub + ' · ' + pesos(precio(k)) +
+      ' · quedan ' + t.total;
+    sel.appendChild(o);
+  });
+  if (antes) sel.value = antes;
+}
+
+function pintar(){
+  var ul = document.getElementById('lineas');
+  ul.innerHTML = '';
+  lineas.forEach(function(l, i){
+    var li = document.createElement('li');
+    var nom = document.createElement('div');
+    nom.textContent = CATALOGO[l.ref].title;
+    var q = document.createElement('span');
+    q.className = 'q';
+    q.textContent = l.cant + ' × ' + pesos(precio(l.ref)) + ' = ' + pesos(l.cant*precio(l.ref));
+    var x = document.createElement('button');
+    x.className = 'quitar'; x.textContent = 'quitar';
+    x.onclick = function(){ lineas.splice(i,1); pintar(); };
+    li.appendChild(nom); li.appendChild(q); li.appendChild(x);
+    ul.appendChild(li);
+  });
+  var total = 0; lineas.forEach(function(l){ total += l.cant*precio(l.ref); });
+  document.getElementById('total').textContent = pesos(total);
+  var av = document.getElementById('aviso');
+  av.textContent = '';
+  if (!lineas.length) av.textContent = 'Agrega al menos una referencia.';
+  else if (unidadesTotales() < MINIMO) av.textContent = 'Faltan ' + (MINIMO-unidadesTotales()) + ' unidades para la caja de ' + MINIMO + '.';
+  document.getElementById('enviar').disabled = !!av.textContent;
+}
+
+function agregar(){
+  var ref = document.getElementById('ref').value;
+  var cant = parseInt(document.getElementById('cant').value, 10) || 0;
+  var av = document.getElementById('aviso');
+  if (!ref || cant <= 0) { av.textContent = 'Pon una cantidad.'; return; }
+  var usadas = refsUsadas();
+  if (usadas.indexOf(ref) < 0 && usadas.length >= MAX_REFS) {
+    av.textContent = 'Máximo ' + MAX_REFS + ' referencias por pedido.';
+    return;
+  }
+  var t = tope(ref);
+  if (unidadesDe(ref) + cant > t.total) {
+    av.textContent = 'De ' + CATALOGO[ref].title + ' solo quedan ' + t.total + ' unidades.';
+    return;
+  }
+  var ya = null;
+  lineas.forEach(function(l){ if (l.ref===ref) ya = l; });
+  if (ya) ya.cant += cant; else lineas.push({ ref:ref, cant:cant });
+  pintar();
+}
+
+function vaciar(){ lineas = []; pintar(); }
+
+function textoPedido(){
+  var L = [];
+  L.push('Pedido Brebatos');
+  L.push('');
+  var nom = document.getElementById('nombre').value.trim();
+  var ciu = document.getElementById('ciudad').value.trim();
+  if (nom) L.push('Cliente: ' + nom);
+  if (ciu) L.push('Ciudad: ' + ciu);
+  L.push('');
+  var total = 0;
+  lineas.forEach(function(l, i){
+    var p = precio(l.ref);
+    total += l.cant*p;
+    L.push((i+1) + '. ' + CATALOGO[l.ref].title + ' (' + CATALOGO[l.ref].sub + ')');
+    L.push('Botella 330 ml x ' + l.cant);
+    L.push(pesos(p) + ' c/u = ' + pesos(l.cant*p));
+    L.push('');
+  });
+  L.push('Total: ' + unidadesTotales() + ' unidades');
+  L.push('Valor: ' + pesos(total));
+  L.push('');
+  L.push('¿Me confirmas existencias y entrega?');
+  return L.join('\n');
+}
+
+function enviar(){
+  if (document.getElementById('enviar').disabled) return;
+  var url = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(textoPedido());
+  window.open(url, '_blank');
+}
+
+/* Precios del cliente: si el link trae token, se piden al kit (JSONP).
+   Sin token queda la lista de custodio. */
+function cargarPrecios(){
+  if (!TOKEN) return;
+  window.__preciosKit = function(d){
+    if (!d || !d.ok) return;
+    if (d.cliente) {
+      document.getElementById('quien').textContent = 'Precios de ' + d.cliente + '.';
+    }
+    if (d.precios) { PRECIOS = d.precios; pintarSelector(); pintar(); }
+  };
+  var s = document.createElement('script');
+  s.src = KIT_PRECIOS + '?api=precios&t=' + encodeURIComponent(TOKEN) + '&cb=__preciosKit';
+  s.onerror = function(){ /* se queda la lista de custodio */ };
+  document.body.appendChild(s);
+}
+
+function cargarDisponibilidad(){
+  fetch('../disponibilidad.json', { cache:'no-store' }).then(function(r){
+    if (!r.ok) throw new Error('sin archivo');
+    return r.json();
+  }).then(function(d){
+    if (!d || !d.botellas || typeof d.botellas !== 'object') throw new Error('formato');
+    DISPONIBILIDAD = d;
+  }).catch(function(){ DISPONIBILIDAD = null; })
+    .then(function(){ pintarSelector(); pintar(); });
+}
+
+document.getElementById('agregar').onclick = agregar;
+pintarSelector(); pintar(); cargarDisponibilidad(); cargarPrecios();
+</script>
+</body>
+</html>
