@@ -112,7 +112,9 @@ var KIT_PRECIOS = 'https://script.google.com/macros/s/AKfycbzAWdkbxAPOkaJ2EMlPJ0
 var DISPONIBILIDAD = null;
 var RESPALDO = { botellas:{ sie:48, sue:45, ipa:45, duende:48, hojarasquin:48 }, latas:{} };
 var PRECIOS = {};
-var TOKEN = new URLSearchParams(location.search).get('t') || '';
+var Q = new URLSearchParams(location.search);
+/* La llave del cliente va en ?k=CODIGO. Se acepta ?t= por los links que ya salieron. */
+var TOKEN = Q.get('k') || Q.get('t') || '';
 var lineas = [];
 
 function pesos(n){ return '$' + Number(n||0).toLocaleString('es-CO'); }
