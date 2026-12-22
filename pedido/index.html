@@ -35,6 +35,12 @@
   .tot{ display:flex; justify-content:space-between; margin-top:.9rem; font-size:1.15rem; font-weight:700; }
   .aviso{ font-size:.85rem; color:#d97757; margin-top:.6rem; min-height:1.2rem; }
   .nota{ font-size:.78rem; color:rgba(250,247,241,.45); margin-top:.9rem; line-height:1.5; }
+  .res{ display:none; margin-top:1rem; padding:.9rem .95rem; border-radius:3px; font-size:.92rem; line-height:1.5; }
+  .res.ok{ display:block; border:1px solid rgba(201,162,39,.55); background:rgba(201,162,39,.08); }
+  .res.err{ display:block; border:1px solid rgba(217,119,87,.55); background:rgba(217,119,87,.08); }
+  .res.info{ display:block; border:1px solid rgba(250,247,241,.18); color:rgba(250,247,241,.7); }
+  .res .num{ display:block; margin:.25rem 0; font-family:Georgia,serif; font-size:1.2rem; color:var(--oro); }
+  .res a{ color:var(--oro); }
   footer{ margin:2rem 1.1rem 0; max-width:640px; font-size:.68rem; color:rgba(250,247,241,.35); line-height:1.6;
           border-top:1px solid rgba(201,162,39,.15); padding-top:.9rem; }
 </style>
@@ -70,11 +76,13 @@
   <label for="ciudad">Ciudad de entrega</label>
   <input id="ciudad" type="text" autocomplete="address-level2">
 
-  <button class="btn" id="enviar" onclick="enviar()">Enviar el pedido por WhatsApp</button>
+  <button class="btn" id="enviar" onclick="enviar()">Enviar el pedido</button>
+  <div class="res" id="resultado" role="status" aria-live="polite"></div>
+  <button class="btn sec" id="enviarWa" onclick="enviarWhatsApp()">Enviar por WhatsApp</button>
   <button class="btn sec" id="limpiar" onclick="vaciar()">Vaciar el pedido</button>
 
   <p class="nota" id="confirmacion" style="color:rgba(250,247,241,.62)">
-    Tu pedido ha sido recibido, se confirmará al ser revisado por el personal de bodega y se remitirá el documento oficial del pedido. La entrega se hará según la programación y fechas de ruta.
+    Al enviar, el pedido queda registrado en Brebatos y el equipo lo revisa y te confirma. La toma de pedido y el documento oficial se emiten cuando se alista el pedido; la entrega se hace según la programación y fechas de ruta.
   </p>
 
   <p class="nota" id="nota">
@@ -147,6 +155,7 @@ var Q = new URLSearchParams(location.search);
 /* La llave del cliente va en ?k=CODIGO. Se acepta ?t= por los links que ya salieron. */
 var TOKEN = Q.get('k') || Q.get('t') || '';
 var lineas = [];
+var ENVIANDO = false, PEDIDO_OK = '';
 
 function pesos(n){ return '$' + Number(n||0).toLocaleString('es-CO'); }
 function precio(ref){ var sku = CATALOGO[ref].sku; return PRECIOS[sku] || null; }
@@ -229,12 +238,13 @@ function pintar(){
   av.textContent = '';
   if (!DISPONIBILIDAD) {
     av.textContent = 'Ahora mismo no podemos armar el pedido por acá. Escríbenos por WhatsApp y te atendemos.';
-    document.getElementById('enviar').disabled = true;
+    actualizarBoton();
     return;
   }
   if (!lineas.length) av.textContent = 'Agrega al menos una referencia.';
   else if (unidadesTotales() < MINIMO) av.textContent = 'Faltan ' + (MINIMO-unidadesTotales()) + ' unidades para la caja de ' + MINIMO + '.';
-  document.getElementById('enviar').disabled = !!av.textContent;
+  else if (!TOKEN) av.textContent = 'Para registrar el pedido hace falta el enlace que te envió Brebatos. Si no lo tienes, escríbenos por WhatsApp.';
+  actualizarBoton();
 }
 
 /* Aviso de una cerveza que no está: se dice de una vez, con la fecha estimada, y si
@@ -292,7 +302,7 @@ function agregar(){
   pintar();
 }
 
-function vaciar(){ lineas = []; pintar(); }
+function vaciar(){ lineas = []; PEDIDO_OK = ''; document.getElementById('agregar').disabled = false; ocultarResultado(); pintar(); }
 
 function textoPedido(){
   var L = [];
@@ -319,8 +329,92 @@ function textoPedido(){
   return L.join('\n');
 }
 
+/* Envío del pedido: se manda al kit por POST y el pedido queda registrado en el libro.
+   La página no da el pedido por hecho si el kit no contesta: en ese caso ofrece WhatsApp.
+   El número y el total que se muestran son los que devuelve el kit, no los de la pantalla. */
+function esc(t){
+  return String(t === undefined || t === null ? '' : t)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function mostrarResultado(tipo, html){
+  var caja = document.getElementById('resultado');
+  caja.className = 'res ' + tipo;
+  caja.innerHTML = html;
+  document.getElementById('enviarWa').style.display = (tipo === 'ok') ? 'none' : '';
+}
+function ocultarResultado(){
+  var caja = document.getElementById('resultado');
+  caja.className = 'res';
+  caja.innerHTML = '';
+  document.getElementById('enviarWa').style.display = '';
+}
+function actualizarBoton(){
+  var b = document.getElementById('enviar');
+  if (ENVIANDO) { b.disabled = true; b.textContent = 'Enviando…'; return; }
+  if (PEDIDO_OK) { b.disabled = true; b.textContent = 'Pedido enviado'; return; }
+  b.textContent = 'Enviar el pedido';
+  b.disabled = !!document.getElementById('aviso').textContent || !TOKEN || !DISPONIBILIDAD;
+}
+function exito_(d){
+  PEDIDO_OK = d.pedido || 'recibido';
+  var unds = d.unidades || unidadesTotales();
+  var total = (d.total === 0 || d.total) ? pesos(d.total) : document.getElementById('total').textContent;
+  mostrarResultado('ok', '<b>Pedido recibido.</b>' +
+    (d.pedido ? '<span class="num">' + esc(d.pedido) + '</span>' : '') +
+    unds + ' unidades · Total ' + esc(total) + '.<br>' +
+    'Brebatos lo revisa y te confirma. La toma de pedido y el documento oficial se emiten cuando se alista el pedido; ' +
+    'la entrega se hace según la programación y fechas de ruta.');
+  document.getElementById('agregar').disabled = true;
+  actualizarBoton();
+}
+function fallo_(msg){
+  mostrarResultado('err', '<b>El pedido no quedó registrado.</b><br>' +
+    esc(msg || 'Brebatos no pudo recibir el pedido.') +
+    '<br>Puedes intentarlo otra vez o enviarlo por WhatsApp.');
+  actualizarBoton();
+}
+function falloRed_(){
+  mostrarResultado('err', '<b>No pudimos confirmar el pedido.</b><br>' +
+    'El pedido no quedó registrado en Brebatos. Revisa la conexión e inténtalo otra vez, o envíalo por WhatsApp.');
+  actualizarBoton();
+}
 function enviar(){
+  if (ENVIANDO || PEDIDO_OK) return;
   if (document.getElementById('enviar').disabled) return;
+  var nombre = document.getElementById('nombre').value.trim();
+  var ciudad = document.getElementById('ciudad').value.trim();
+  var cuerpo = {
+    api: 'pedido',
+    t: TOKEN,
+    items: lineas.map(function(l){ return { sku: CATALOGO[l.ref].sku, cantidad: l.cant }; }),
+    observacion: nombre ? ('Pide: ' + nombre) : '',
+    ciudad: ciudad,
+    direccion: '',
+    telefono: '',
+    cajas: 0
+  };
+  ENVIANDO = true;
+  actualizarBoton();
+  mostrarResultado('info', 'Enviando tu pedido…');
+  var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
+  var corte = ctrl ? setTimeout(function(){ try { ctrl.abort(); } catch(e){} }, 30000) : null;
+  var opts = { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify(cuerpo) };
+  if (ctrl) opts.signal = ctrl.signal;
+  fetch(KIT_PRECIOS, opts).then(function(r){ return r.text(); }).then(function(txt){
+    if (corte) clearTimeout(corte);
+    ENVIANDO = false;
+    var d = null;
+    try { d = JSON.parse(txt); } catch(e) { d = null; }
+    if (!d || typeof d.ok === 'undefined') { falloRed_(); return; }
+    if (d.ok) { exito_(d); } else { fallo_(d.error); }
+  }).catch(function(){
+    if (corte) clearTimeout(corte);
+    ENVIANDO = false;
+    falloRed_();
+  });
+}
+function enviarWhatsApp(){
   var url = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(textoPedido());
   window.open(url, '_blank');
 }
