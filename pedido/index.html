@@ -52,6 +52,7 @@
 
   <label for="ref">Referencia</label>
   <select id="ref"></select>
+  <p class="nota" id="existencias" style="margin:.4rem 0 0"></p>
 
   <label for="cant">Cantidad</label>
   <div class="fila">
@@ -110,7 +111,6 @@ var CATALOGO = {
 var MINIMO = 24, MAX_REFS = 2, WHATSAPP = '573052587559';
 var KIT_PRECIOS = 'https://script.google.com/macros/s/AKfycbzAWdkbxAPOkaJ2EMlPJ0Vw4vkWyBhlLjQO-Xv0gvQWGXOeBCyUFEgsDTf8DXrRPI-Jjw/exec';
 var DISPONIBILIDAD = null;
-var RESPALDO = { botellas:{ sie:48, sue:45, ipa:45, duende:48, hojarasquin:48 }, latas:{} };
 var PRECIOS = {};
 var Q = new URLSearchParams(location.search);
 /* La llave del cliente va en ?k=CODIGO. Se acepta ?t= por los links que ya salieron. */
@@ -120,13 +120,15 @@ var lineas = [];
 function pesos(n){ return '$' + Number(n||0).toLocaleString('es-CO'); }
 function precio(ref){ var sku = CATALOGO[ref].sku; return PRECIOS[sku] || null; }
 function precioTxt(ref){ var p = precio(ref); return p ? pesos(p) : 'por confirmar'; }
+/* Lo que se puede pedir sale del kit, por SKU: es lo disponible menos lo que ya
+   está comprometido en otros pedidos. Sin respuesta del kit no hay existencias. */
 function tope(ref){
-  var d = DISPONIBILIDAD || RESPALDO;
-  var b = d.botellas ? (d.botellas[ref]||0) : 0;
-  var l = d.latas ? (d.latas[ref]||0) : 0;
-  return { botellas:b, latas:l, total:b+l };
+  if (!DISPONIBILIDAD || !DISPONIBILIDAD.skus) return { botellas:0, latas:0, total:0 };
+  var n = Number(DISPONIBILIDAD.skus[CATALOGO[ref].sku]) || 0;
+  return { botellas:n, latas:0, total:n };
 }
 function refsDisponibles(){
+  if (!DISPONIBILIDAD) return [];
   return Object.keys(CATALOGO).filter(function(k){ return tope(k).total > 0; });
 }
 function unidadesDe(ref){ var n=0; lineas.forEach(function(l){ if(l.ref===ref) n+=l.cant; }); return n; }
@@ -169,6 +171,11 @@ function pintar(){
   document.getElementById('total').textContent = hayPrecio ? pesos(total) : 'por confirmar';
   var av = document.getElementById('aviso');
   av.textContent = '';
+  if (!DISPONIBILIDAD) {
+    av.textContent = 'No podemos mostrar existencias en este momento. Escríbenos por WhatsApp y te confirmamos.';
+    document.getElementById('enviar').disabled = true;
+    return;
+  }
   if (!lineas.length) av.textContent = 'Agrega al menos una referencia.';
   else if (unidadesTotales() < MINIMO) av.textContent = 'Faltan ' + (MINIMO-unidadesTotales()) + ' unidades para la caja de ' + MINIMO + '.';
   document.getElementById('enviar').disabled = !!av.textContent;
@@ -254,15 +261,31 @@ function sinPrecios_(mensaje){
   pintarSelector(); pintar();
 }
 
+function sinExistencias_(msg){
+  DISPONIBILIDAD = null;
+  pintarSelector();
+  pintar();
+  var av = document.getElementById('aviso');
+  if (av) av.textContent = msg + ' Escríbenos por WhatsApp y te confirmamos.';
+  var b = document.getElementById('enviar');
+  if (b) b.disabled = true;
+}
+
+/* Las existencias se piden al kit en vivo, igual que los precios. Nada de archivos
+   con números de ayer: si el kit no contesta, no se muestra stock ni se deja pedir. */
 function cargarDisponibilidad(){
-  fetch('../disponibilidad.json', { cache:'no-store' }).then(function(r){
-    if (!r.ok) throw new Error('sin archivo');
-    return r.json();
-  }).then(function(d){
-    if (!d || !d.botellas || typeof d.botellas !== 'object') throw new Error('formato');
-    DISPONIBILIDAD = d;
-  }).catch(function(){ DISPONIBILIDAD = null; })
-    .then(function(){ pintarSelector(); pintar(); });
+  window.__stockKit = function(d){
+    if (!d || !d.ok || !d.skus) { sinExistencias_('No pudimos consultar existencias.'); return; }
+    DISPONIBILIDAD = { skus: d.skus, actualizado: d.actualizado || '' };
+    var el = document.getElementById('existencias');
+    if (el) el.textContent = d.actualizado ? ('Existencias al ' + d.actualizado) : '';
+    pintarSelector(); pintar();
+  };
+  var s = document.createElement('script');
+  s.src = KIT_PRECIOS + '?api=stock&cb=__stockKit';
+  s.onerror = function(){ sinExistencias_('No pudimos consultar existencias.'); };
+  document.body.appendChild(s);
+  setTimeout(function(){ if (!DISPONIBILIDAD) { sinExistencias_('No pudimos consultar existencias.'); } }, 12000);
 }
 
 document.getElementById('agregar').onclick = agregar;
