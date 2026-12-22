@@ -35,6 +35,12 @@
   .tot{ display:flex; justify-content:space-between; margin-top:.9rem; font-size:1.15rem; font-weight:700; }
   .aviso{ font-size:.85rem; color:#d97757; margin-top:.6rem; min-height:1.2rem; }
   .nota{ font-size:.78rem; color:rgba(250,247,241,.45); margin-top:.9rem; line-height:1.5; }
+  .ficha{ display:none; margin:.2rem 0 1.1rem; padding:.75rem .85rem; border-radius:3px; background:rgba(201,162,39,.06);
+          border:1px solid rgba(201,162,39,.22); font-size:.92rem; line-height:1.5; color:rgba(250,247,241,.78); }
+  .ficha.on{ display:block; }
+  .ficha b{ color:var(--crema); }
+  .ficha .et{ display:block; font-size:.66rem; letter-spacing:.18em; text-transform:uppercase;
+              color:rgba(250,247,241,.45); margin-bottom:.3rem; }
   .res{ display:none; margin-top:1rem; padding:.9rem .95rem; border-radius:3px; font-size:.92rem; line-height:1.5; }
   .res.ok{ display:block; border:1px solid rgba(201,162,39,.55); background:rgba(201,162,39,.08); }
   .res.err{ display:block; border:1px solid rgba(217,119,87,.55); background:rgba(217,119,87,.08); }
@@ -56,6 +62,8 @@
 <main>
   <h2>El pedido</h2>
 
+  <div class="ficha" id="ficha"></div>
+
   <label for="ref">Referencia</label>
   <select id="ref" onchange="revisarSeleccion()"></select>
   <div id="temporada"></div>
@@ -69,12 +77,6 @@
   <ul class="lineas" id="lineas"></ul>
   <div class="tot"><span>Total</span><span id="total">$0</span></div>
   <div class="aviso" id="aviso"></div>
-
-  <label for="nombre">Tu nombre o el del establecimiento</label>
-  <input id="nombre" type="text" autocomplete="organization">
-
-  <label for="ciudad">Ciudad de entrega</label>
-  <input id="ciudad" type="text" autocomplete="address-level2">
 
   <button class="btn" id="enviar" onclick="enviar()">Enviar el pedido</button>
   <div class="res" id="resultado" role="status" aria-live="polite"></div>
@@ -308,10 +310,6 @@ function textoPedido(){
   var L = [];
   L.push('Pedido Brebatos');
   L.push('');
-  var nom = document.getElementById('nombre').value.trim();
-  var ciu = document.getElementById('ciudad').value.trim();
-  if (nom) L.push('Cliente: ' + nom);
-  if (ciu) L.push('Ciudad: ' + ciu);
   L.push('');
   var total = 0;
   lineas.forEach(function(l, i){
@@ -383,14 +381,15 @@ function falloRed_(){
 function enviar(){
   if (ENVIANDO || PEDIDO_OK) return;
   if (document.getElementById('enviar').disabled) return;
-  var nombre = document.getElementById('nombre').value.trim();
-  var ciudad = document.getElementById('ciudad').value.trim();
+  /* El cliente queda identificado por el token del enlace: su nombre, ciudad, dirección
+     y teléfono ya están en la ficha del libro, así que la página no se los vuelve a pedir.
+     La observación va vacía: el servidor arma la que corresponde. */
   var cuerpo = {
     api: 'pedido',
     t: TOKEN,
     items: lineas.map(function(l){ return { sku: CATALOGO[l.ref].sku, cantidad: l.cant }; }),
-    observacion: nombre ? ('Pide: ' + nombre) : '',
-    ciudad: ciudad,
+    observacion: '',
+    ciudad: '',
     direccion: '',
     telefono: '',
     cajas: 0
@@ -427,6 +426,7 @@ function cargarPrecios(){
   window.__preciosKit = function(d){
     if (!d || !d.ok) { sinPrecios_('Este link no sirve o venció. Pídele uno nuevo a Brebatos.'); return; }
     if (d.cliente) document.getElementById('quien').textContent = 'Precios de ' + d.cliente + '.';
+    mostrarFicha_(d);
     if (d.precios) { PRECIOS = d.precios; }
     pintarSelector(); pintar();
   };
@@ -436,10 +436,28 @@ function cargarPrecios(){
   document.body.appendChild(s);
 }
 
+/* Ficha del cliente: solo lectura, para que se vea a nombre de quién va el pedido y
+   a dónde se entrega. El nombre viene del token; la ciudad y la dirección tienen que
+   venir en la misma respuesta del kit. Lo que no venga no se muestra ni se inventa. */
+function mostrarFicha_(d){
+  var caja = document.getElementById('ficha');
+  if (!caja) return;
+  var partes = [];
+  if (d && d.cliente) partes.push('Pedido a nombre de <b>' + esc(d.cliente) + '</b>');
+  var donde = [];
+  if (d && d.ciudad) donde.push(esc(d.ciudad));
+  if (d && d.direccion) donde.push(esc(d.direccion));
+  if (donde.length) partes.push('Entrega en <b>' + donde.join(', ') + '</b>');
+  if (!partes.length) { caja.className = 'ficha'; caja.innerHTML = ''; return; }
+  caja.innerHTML = '<span class="et">Tu pedido</span>' + partes.join(' · ');
+  caja.className = 'ficha on';
+}
+
 /* Sin llave válida no se muestra ningún precio: ni la lista de custodio ni un
    promedio. El cliente ve sus referencias y Brebatos confirma. */
 function sinPrecios_(mensaje){
   PRECIOS = {};
+  mostrarFicha_({});
   document.getElementById('quien').textContent = mensaje;
   document.getElementById('nota').textContent = 'Los precios te los confirma Brebatos al recibir el pedido. ' +
     document.getElementById('nota').textContent;
