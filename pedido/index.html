@@ -78,7 +78,6 @@
 
   <p class="nota" id="nota">
     Regla del custodio: mínimo una caja de 24 unidades y hasta dos referencias.
-    Las existencias son las del inventario de producto terminado y se actualizan solas.
   </p>
 </main>
 
@@ -91,7 +90,7 @@
 <script>
 /* Pedido de custodios: página suelta, sin navegación del sitio.
    Reglas: caja de 24 unidades mínimo, máximo dos referencias.
-   Existencias: las pregunta al kit, que responde solo si hay o no hay, sin cifras.
+   La lista de referencias se pregunta al kit, que responde solo si hay o no hay.
    Precios: lista de custodio; si el link trae ?t=TOKEN se piden al kit los del cliente. */
 
 var CATALOGO = {
@@ -176,7 +175,7 @@ function pintar(){
   var av = document.getElementById('aviso');
   av.textContent = '';
   if (!DISPONIBILIDAD) {
-    av.textContent = 'No podemos mostrar existencias en este momento. Escríbenos por WhatsApp y te confirmamos.';
+    av.textContent = 'Ahora mismo no podemos armar el pedido por acá. Escríbenos por WhatsApp y te atendemos.';
     document.getElementById('enviar').disabled = true;
     return;
   }
@@ -224,7 +223,7 @@ function textoPedido(){
   L.push('Total: ' + unidadesTotales() + ' unidades');
   if (total) L.push('Valor: ' + pesos(total));
   L.push('');
-  L.push('¿Me confirmas existencias y entrega?');
+  L.push('¿Me confirmas el pedido y la entrega?');
   return L.join('\n');
 }
 
@@ -251,7 +250,7 @@ function cargarPrecios(){
 }
 
 /* Sin llave válida no se muestra ningún precio: ni la lista de custodio ni un
-   promedio. El cliente ve sus referencias y existencias, y Brebatos confirma. */
+   promedio. El cliente ve sus referencias y Brebatos confirma. */
 function sinPrecios_(mensaje){
   PRECIOS = {};
   document.getElementById('quien').textContent = mensaje;
@@ -260,7 +259,7 @@ function sinPrecios_(mensaje){
   pintarSelector(); pintar();
 }
 
-function sinExistencias_(msg){
+function sinLista_(msg){
   DISPONIBILIDAD = null;
   pintarSelector();
   pintar();
@@ -270,19 +269,20 @@ function sinExistencias_(msg){
   if (b) b.disabled = true;
 }
 
-/* Las existencias se piden al kit en vivo, igual que los precios. Nada de archivos
-   con números de ayer: si el kit no contesta, no se muestra stock ni se deja pedir. */
+/* La lista de referencias se pide al kit en vivo, igual que los precios. El kit
+   responde solo si hay o no hay, sin cifras: si no contesta, no se muestra la lista
+   y no se deja pedir. */
 function cargarDisponibilidad(){
   window.__stockKit = function(d){
-    if (!d || !d.ok || !d.skus) { sinExistencias_('No pudimos consultar existencias.'); return; }
+    if (!d || !d.ok || !d.skus) { sinLista_('No pudimos armar la lista.'); return; }
     DISPONIBILIDAD = { skus: d.skus };
     pintarSelector(); pintar();
   };
   var s = document.createElement('script');
   s.src = KIT_PRECIOS + '?api=stock&cb=__stockKit';
-  s.onerror = function(){ sinExistencias_('No pudimos consultar existencias.'); };
+  s.onerror = function(){ sinLista_('No pudimos armar la lista.'); };
   document.body.appendChild(s);
-  setTimeout(function(){ if (!DISPONIBILIDAD) { sinExistencias_('No pudimos consultar existencias.'); } }, 12000);
+  setTimeout(function(){ if (!DISPONIBILIDAD) { sinLista_('No pudimos armar la lista.'); } }, 12000);
 }
 
 document.getElementById('agregar').onclick = agregar;
