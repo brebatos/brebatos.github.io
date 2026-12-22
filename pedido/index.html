@@ -52,7 +52,6 @@
 
   <label for="ref">Referencia</label>
   <select id="ref"></select>
-  <p class="nota" id="existencias" style="margin:.4rem 0 0"></p>
 
   <label for="cant">Cantidad</label>
   <div class="fila">
@@ -73,6 +72,10 @@
   <button class="btn" id="enviar" onclick="enviar()">Enviar el pedido por WhatsApp</button>
   <button class="btn sec" id="limpiar" onclick="vaciar()">Vaciar el pedido</button>
 
+  <p class="nota" id="confirmacion" style="color:rgba(250,247,241,.62)">
+    Tu pedido ha sido recibido, se confirmará al ser revisado por el personal de bodega y se remitirá el documento oficial del pedido. La entrega se hará según la programación y fechas de ruta.
+  </p>
+
   <p class="nota" id="nota">
     Regla del custodio: mínimo una caja de 24 unidades y hasta dos referencias.
     Las existencias son las del inventario de producto terminado y se actualizan solas.
@@ -88,7 +91,7 @@
 <script>
 /* Pedido de custodios: página suelta, sin navegación del sitio.
    Reglas: caja de 24 unidades mínimo, máximo dos referencias.
-   Existencias: disponibilidad.json (inventario de producto terminado).
+   Existencias: las pregunta al kit, que responde solo si hay o no hay, sin cifras.
    Precios: lista de custodio; si el link trae ?t=TOKEN se piden al kit los del cliente. */
 
 var CATALOGO = {
@@ -120,16 +123,18 @@ var lineas = [];
 function pesos(n){ return '$' + Number(n||0).toLocaleString('es-CO'); }
 function precio(ref){ var sku = CATALOGO[ref].sku; return PRECIOS[sku] || null; }
 function precioTxt(ref){ var p = precio(ref); return p ? pesos(p) : 'por confirmar'; }
-/* Lo que se puede pedir sale del kit, por SKU: es lo disponible menos lo que ya
-   está comprometido en otros pedidos. Sin respuesta del kit no hay existencias. */
-function tope(ref){
-  if (!DISPONIBILIDAD || !DISPONIBILIDAD.skus) return { botellas:0, latas:0, total:0 };
-  var n = Number(DISPONIBILIDAD.skus[CATALOGO[ref].sku]) || 0;
-  return { botellas:n, latas:0, total:n };
+/* Lo que se puede pedir sale del kit, y el kit ya no dice cuánto hay: por referencia
+   responde solamente si hay o no hay. La página no muestra cifras, no pone tope y no
+   las guarda: una referencia aparece en la lista o no aparece. Decisión de Fredy,
+   21/12/2026. Lo que se pase de lo que hay se resuelve en el alistamiento. */
+function hay(ref){
+  if (!DISPONIBILIDAD || !DISPONIBILIDAD.skus) return false;
+  var v = DISPONIBILIDAD.skus[CATALOGO[ref].sku];
+  return (typeof v === 'boolean') ? v : Number(v) > 0;
 }
 function refsDisponibles(){
   if (!DISPONIBILIDAD) return [];
-  return Object.keys(CATALOGO).filter(function(k){ return tope(k).total > 0; });
+  return Object.keys(CATALOGO).filter(function(k){ return hay(k); });
 }
 function unidadesDe(ref){ var n=0; lineas.forEach(function(l){ if(l.ref===ref) n+=l.cant; }); return n; }
 function refsUsadas(){ var s={}; lineas.forEach(function(l){ s[l.ref]=1; }); return Object.keys(s); }
@@ -140,11 +145,10 @@ function pintarSelector(){
   var antes = sel.value;
   sel.innerHTML = '';
   refsDisponibles().forEach(function(k){
-    var t = tope(k);
     var o = document.createElement('option');
     o.value = k;
     o.textContent = CATALOGO[k].title + ' · ' + CATALOGO[k].sub +
-      (precio(k) ? ' · ' + pesos(precio(k)) : '') + ' · quedan ' + t.total;
+      (precio(k) ? ' · ' + pesos(precio(k)) : '');
     sel.appendChild(o);
   });
   if (antes) sel.value = antes;
@@ -189,11 +193,6 @@ function agregar(){
   var usadas = refsUsadas();
   if (usadas.indexOf(ref) < 0 && usadas.length >= MAX_REFS) {
     av.textContent = 'Máximo ' + MAX_REFS + ' referencias por pedido.';
-    return;
-  }
-  var t = tope(ref);
-  if (unidadesDe(ref) + cant > t.total) {
-    av.textContent = 'De ' + CATALOGO[ref].title + ' solo quedan ' + t.total + ' unidades.';
     return;
   }
   var ya = null;
@@ -276,9 +275,7 @@ function sinExistencias_(msg){
 function cargarDisponibilidad(){
   window.__stockKit = function(d){
     if (!d || !d.ok || !d.skus) { sinExistencias_('No pudimos consultar existencias.'); return; }
-    DISPONIBILIDAD = { skus: d.skus, actualizado: d.actualizado || '' };
-    var el = document.getElementById('existencias');
-    if (el) el.textContent = d.actualizado ? ('Existencias al ' + d.actualizado) : '';
+    DISPONIBILIDAD = { skus: d.skus };
     pintarSelector(); pintar();
   };
   var s = document.createElement('script');
