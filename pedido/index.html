@@ -363,6 +363,7 @@ function exito_(d){
   mostrarResultado('ok', '<b>Pedido recibido.</b>' +
     (d.pedido ? '<span class="num">' + esc(d.pedido) + '</span>' : '') +
     unds + ' unidades · Total ' + esc(total) + '.<br>' +
+    (d.correoCliente ? 'Te enviamos la confirmación a tu correo.<br>' : '') +
     'Brebatos lo revisa y te confirma. La toma de pedido y el documento oficial se emiten cuando se alista el pedido; ' +
     'la entrega se hace según la programación y fechas de ruta.');
   document.getElementById('agregar').disabled = true;
