@@ -51,7 +51,8 @@
   <h2>El pedido</h2>
 
   <label for="ref">Referencia</label>
-  <select id="ref"></select>
+  <select id="ref" onchange="revisarSeleccion()"></select>
+  <div id="temporada"></div>
 
   <label for="cant">Cantidad</label>
   <div class="fila">
@@ -93,6 +94,34 @@
    La lista de referencias se pregunta al kit, que responde solo si hay o no hay.
    Precios: lista de custodio; si el link trae ?t=TOKEN se piden al kit los del cliente. */
 
+/* Fuera de temporada el mínimo es otro: 5 cajas de la misma referencia, 120 unidades,
+   sin mezclar referencias. Es la regla de Fredy (22 dic 2026). */
+var CAJAS_FUERA_TEMPORADA = 5;
+var UNIDADES_POR_CAJA = 24;
+
+/* Calendario 2027 corregido por Fredy. Es la única fuente de fechas: aquí no se
+   calcula nada ni se redondea nada. 'vuelve' es la primera fecha real de 2027 en que
+   la cerveza está otra vez. Las de línea no llevan fecha porque están todo el año. */
+var CALENDARIO = {
+  'R04-330': { clase:'LINEA' },
+  'R02-330': { clase:'LINEA' },
+  'R03-330': { clase:'LINEA' },
+  'R08-330': { clase:'LINEA' },
+  'R13-330': { clase:'LINEA' },
+  'R06-330': { clase:'TEMPORADA', vuelve:'21 de febrero de 2027', iso:'2027-02-21',
+    nota:'Si se mantiene la segunda cocción del Tripel Day, vuelve otra vez el 8 de julio de 2027.' },
+  'R10-330': { clase:'TEMPORADA', vuelve:'11 de marzo de 2027', iso:'2027-03-11' },
+  'R07-330': { clase:'TEMPORADA', vuelve:'22 de marzo de 2027', iso:'2027-03-22' },
+  'R12-330': { clase:'TEMPORADA', vuelve:'13 de abril de 2027', iso:'2027-04-13' },
+  'R01-330': { clase:'TEMPORADA', vuelve:'29 de abril de 2027', iso:'2027-04-29' },
+  'R09-330': { clase:'TEMPORADA', vuelve:'18 de mayo de 2027', iso:'2027-05-18' },
+  'R14-330': { clase:'TEMPORADA', vuelve:'21 de octubre de 2027', iso:'2027-10-21' },
+  'R11-330': { clase:'TEMPORADA', vuelve:'5 de noviembre de 2027', iso:'2027-11-05' },
+  'R15-330': { clase:'TEMPORADA', vuelve:'9 de junio de 2027', iso:'2027-06-09',
+    donde:', y la celebramos en El Primer Pensamiento, la fiesta de la oralidad boyacense, el sábado 19 y el domingo 20 de junio' }
+};
+function calendario(ref){ return CALENDARIO[CATALOGO[ref].sku] || null; }
+
 var CATALOGO = {
   ipa:{sku:'R04-330',title:'Brebatos IPA',sub:'India Pale Ale'},
   sie:{sku:'R02-330',title:'Sie',sub:'Irish Red Ale con quinua y flor de Jamaica'},
@@ -126,14 +155,32 @@ function precioTxt(ref){ var p = precio(ref); return p ? pesos(p) : 'por confirm
    responde solamente si hay o no hay. La página no muestra cifras, no pone tope y no
    las guarda: una referencia aparece en la lista o no aparece. Decisión de Fredy,
    21/12/2026. Lo que se pase de lo que hay se resuelve en el alistamiento. */
-function hay(ref){
-  if (!DISPONIBILIDAD || !DISPONIBILIDAD.skus) return false;
+function ficha(ref){
+  if (!DISPONIBILIDAD || !DISPONIBILIDAD.skus) return null;
   var v = DISPONIBILIDAD.skus[CATALOGO[ref].sku];
-  return (typeof v === 'boolean') ? v : Number(v) > 0;
+  if (v === undefined || v === null) return null;
+  if (typeof v === 'boolean') return { hay: v, temporada: false, dias: 0, proxima: '' };
+  return v;
+}
+function hay(ref){ var f = ficha(ref); return !!(f && f.hay); }
+function fueraDeTemporada(ref){
+  var c = calendario(ref);
+  if (!c) return false;
+  return c.clase === 'TEMPORADA';
 }
 function refsDisponibles(){
   if (!DISPONIBILIDAD) return [];
-  return Object.keys(CATALOGO).filter(function(k){ return hay(k); });
+  return Object.keys(CATALOGO).filter(function(k){ var f = ficha(k); return f && !f.bloqueado; });
+}
+
+/* La fecha solo se muestra mientras esté por venir: cuando el calendario se quede
+   viejo, la página no puede anunciar un día que ya pasó. */
+function fechaEstimada(ref){
+  var c = calendario(ref);
+  if (!c || !c.vuelve || !c.iso) return '';
+  var hoy = new Date(); hoy.setHours(0,0,0,0);
+  var dia = new Date(c.iso + 'T00:00:00');
+  return dia >= hoy ? c.vuelve : '';
 }
 function unidadesDe(ref){ var n=0; lineas.forEach(function(l){ if(l.ref===ref) n+=l.cant; }); return n; }
 function refsUsadas(){ var s={}; lineas.forEach(function(l){ s[l.ref]=1; }); return Object.keys(s); }
@@ -146,11 +193,17 @@ function pintarSelector(){
   refsDisponibles().forEach(function(k){
     var o = document.createElement('option');
     o.value = k;
-    o.textContent = CATALOGO[k].title + ' · ' + CATALOGO[k].sub +
-      (precio(k) ? ' · ' + pesos(precio(k)) : '');
+    if (!hay(k)) {
+      /* Lo que no está se marca corto, para que la marca no se corte en el teléfono. */
+      o.textContent = CATALOGO[k].title + (fueraDeTemporada(k) ? ' · fuera de temporada' : ' · no disponible hoy');
+    } else {
+      o.textContent = CATALOGO[k].title + ' · ' + CATALOGO[k].sub +
+        (precio(k) ? ' · ' + pesos(precio(k)) : '');
+    }
     sel.appendChild(o);
   });
   if (antes) sel.value = antes;
+  if (typeof revisarSeleccion === 'function') { revisarSeleccion(); }
 }
 
 function pintar(){
@@ -182,6 +235,45 @@ function pintar(){
   if (!lineas.length) av.textContent = 'Agrega al menos una referencia.';
   else if (unidadesTotales() < MINIMO) av.textContent = 'Faltan ' + (MINIMO-unidadesTotales()) + ' unidades para la caja de ' + MINIMO + '.';
   document.getElementById('enviar').disabled = !!av.textContent;
+}
+
+/* Aviso de una cerveza que no está: se dice de una vez, con la fecha estimada, y si
+   es de temporada se le dice al cliente cuál es el mínimo para pedirla por encargo y
+   a qué correo escribir. Sin cifras de existencia. */
+function revisarSeleccion(){
+  var ref = document.getElementById('ref').value;
+  var caja = document.getElementById('temporada');
+  var boton = document.getElementById('agregar');
+  if (!ref || !DISPONIBILIDAD) { caja.innerHTML = ''; boton.disabled = false; return; }
+  var f = ficha(ref);
+  if (!f || f.hay) { caja.innerHTML = ''; boton.disabled = false; return; }
+  boton.disabled = true;
+  var nombre = CATALOGO[ref].title;
+  var cal = calendario(ref);
+  var correo = 'brebatos@gmail.com';
+  var asunto = encodeURIComponent('Pedido fuera de temporada · ' + nombre);
+  var enlace = '<a href="mailto:' + correo + '?subject=' + asunto + '" style="color:var(--oro,#c9a227)">' + correo + '</a>';
+  var html;
+  if (fueraDeTemporada(ref)) {
+    var fecha = fechaEstimada(ref);
+    var cuando = fecha
+      ? ('Vuelve el <b>' + fecha + '</b>' + (cal.donde || '') + '.')
+      : ('<b>' + (cal.nota || 'Todavía no tiene fecha de cocción programada.') + '</b>');
+    html = '<p class="nota" style="color:rgba(250,247,241,.72);margin:.7rem 0 0">' +
+      '<b>' + nombre + '</b> es de temporada y hoy no la tenemos en bodega. ' + cuando + '</p>' +
+      (fecha && cal.nota
+        ? '<p class="nota" style="color:rgba(250,247,241,.5);margin:.35rem 0 0">' + cal.nota + '</p>' : '') +
+      '<p class="nota" style="color:rgba(250,247,241,.72);margin:.5rem 0 0">' +
+      'Si la quieres fuera de temporada, se pide por cajas: mínimo <b>' +
+      CAJAS_FUERA_TEMPORADA + ' cajas</b> de la misma referencia, ' +
+      (CAJAS_FUERA_TEMPORADA * UNIDADES_POR_CAJA) + ' unidades. No se mezclan referencias. ' +
+      'Escríbenos a ' + enlace + ' y la programamos.</p>';
+  } else {
+    html = '<p class="nota" style="color:rgba(250,247,241,.72);margin:.7rem 0 0">' +
+      '<b>' + nombre + '</b> no está disponible hoy. Escríbenos a ' + enlace +
+      ' y te decimos cuándo vuelve.</p>';
+  }
+  caja.innerHTML = html;
 }
 
 function agregar(){
@@ -269,17 +361,17 @@ function sinLista_(msg){
   if (b) b.disabled = true;
 }
 
-/* La lista de referencias se pide al kit en vivo, igual que los precios. El kit
-   responde solo si hay o no hay, sin cifras: si no contesta, no se muestra la lista
-   y no se deja pedir. */
+/* La lista de referencias se pide al kit en vivo, igual que los precios. El kit dice
+   si hay o no hay, si es de temporada y cuántos días tarda una fabricación; nunca
+   cuántas hay. Si no contesta, no se muestra la lista y no se deja pedir. */
 function cargarDisponibilidad(){
-  window.__stockKit = function(d){
+  window.__catalogoKit = function(d){
     if (!d || !d.ok || !d.skus) { sinLista_('No pudimos armar la lista.'); return; }
     DISPONIBILIDAD = { skus: d.skus };
     pintarSelector(); pintar();
   };
   var s = document.createElement('script');
-  s.src = KIT_PRECIOS + '?api=stock&cb=__stockKit';
+  s.src = KIT_PRECIOS + '?api=catalogo&cb=__catalogoKit';
   s.onerror = function(){ sinLista_('No pudimos armar la lista.'); };
   document.body.appendChild(s);
   setTimeout(function(){ if (!DISPONIBILIDAD) { sinLista_('No pudimos armar la lista.'); } }, 12000);
