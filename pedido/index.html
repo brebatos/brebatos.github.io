@@ -78,6 +78,10 @@
   <div class="tot"><span>Total</span><span id="total">$0</span></div>
   <div class="aviso" id="aviso"></div>
 
+  <label for="vacias">¿Cuántas botellas vacías vas a entregar?</label>
+  <input id="vacias" type="number" min="0" step="1" inputmode="numeric" placeholder="0">
+  <p class="nota" style="margin-top:.35rem">opcional; nos sirve para llevar el espacio de vuelta</p>
+
   <button class="btn" id="enviar" onclick="enviar()">Enviar el pedido</button>
   <div class="res" id="resultado" role="status" aria-live="polite"></div>
   <button class="btn sec" id="enviarWa" onclick="enviarWhatsApp()">Enviar por WhatsApp</button>
@@ -304,7 +308,8 @@ function agregar(){
   pintar();
 }
 
-function vaciar(){ lineas = []; PEDIDO_OK = ''; document.getElementById('agregar').disabled = false; ocultarResultado(); pintar(); }
+function vaciar(){ lineas = []; PEDIDO_OK = ''; document.getElementById('agregar').disabled = false;
+  document.getElementById('vacias').value = ''; ocultarResultado(); pintar(); }
 
 function textoPedido(){
   var L = [];
@@ -384,6 +389,10 @@ function enviar(){
   /* El cliente queda identificado por el token del enlace: su nombre, ciudad, dirección
      y teléfono ya están en la ficha del libro, así que la página no se los vuelve a pedir.
      La observación va vacía: el servidor arma la que corresponde. */
+  /* Botellas vacías: dato opcional para calcular el espacio de vuelta en la camioneta.
+     Si el cliente no escribe nada o escribe algo que no es un número, va 0. */
+  var vacias = parseInt(document.getElementById('vacias').value, 10);
+  if (!vacias || vacias < 0 || isNaN(vacias)) vacias = 0;
   var cuerpo = {
     api: 'pedido',
     t: TOKEN,
@@ -392,7 +401,8 @@ function enviar(){
     ciudad: '',
     direccion: '',
     telefono: '',
-    cajas: 0
+    cajas: 0,
+    vacias: vacias
   };
   ENVIANDO = true;
   actualizarBoton();
