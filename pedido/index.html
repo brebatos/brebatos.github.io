@@ -26,10 +26,10 @@
 </div>
 <script>
 (function () {
-  /* La página de pedidos se mudó al kit de Brebatos (Apps Script), porque GitHub
-     Pages no permite un sitio que facilite transacciones comerciales. Aquí ya no
-     hay precios ni carrito: solo se recibe el enlace viejo y se pasa el token. */
-  var NUEVO = 'https://script.google.com/macros/s/AKfycbzAWdkbxAPOkaJ2EMlPJ0Vw4vkWyBhlLjQO-Xv0gvQWGXOeBCyUFEgsDTf8DXrRPI-Jjw/exec';
+  /* La página de pedidos vive ahora en Cloudflare Pages, porque GitHub Pages
+     no permite un sitio que facilite transacciones comerciales. Aquí ya no hay
+     precios ni carrito: solo se recibe el enlace viejo y se pasa el token. */
+  var NUEVO = 'https://brebatos-pedido.pages.dev/';
   var q = new URLSearchParams(location.search);
   var t = q.get('k') || q.get('t') || '';
   if (!t) {
@@ -38,7 +38,7 @@
     document.getElementById('sin').className = '';
     return;
   }
-  var destino = NUEVO + '?pedido=' + encodeURIComponent(t);
+  var destino = NUEVO + '?k=' + encodeURIComponent(t);
   document.getElementById('seguir').href = destino;
   location.replace(destino);
 })();
