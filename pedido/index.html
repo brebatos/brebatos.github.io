@@ -38,6 +38,7 @@
   .ficha{ display:none; margin:.2rem 0 1.1rem; padding:.75rem .85rem; border-radius:3px; background:rgba(201,162,39,.06);
           border:1px solid rgba(201,162,39,.22); font-size:.92rem; line-height:1.5; color:rgba(250,247,241,.78); }
   .ficha.on{ display:block; }
+  input::placeholder{ color:rgba(250,247,241,.3); }
   .ficha b{ color:var(--crema); }
   .ficha .et{ display:block; font-size:.66rem; letter-spacing:.18em; text-transform:uppercase;
               color:rgba(250,247,241,.45); margin-bottom:.3rem; }
@@ -79,7 +80,7 @@
   <div class="aviso" id="aviso"></div>
 
   <label for="vacias">¿Cuántas botellas vacías vas a entregar?</label>
-  <input id="vacias" type="number" min="0" step="1" inputmode="numeric" placeholder="0">
+  <input id="vacias" type="number" min="0" step="1" inputmode="numeric" placeholder="Ej. 48">
   <p class="nota" style="margin-top:.35rem">opcional; nos sirve para llevar el espacio de vuelta</p>
 
   <button class="btn" id="enviar" onclick="enviar()">Enviar el pedido</button>
